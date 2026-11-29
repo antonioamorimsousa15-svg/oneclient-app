@@ -276,17 +276,7 @@ fun MainScreen(
                         if (inLauncherScreen) Modifier
                         else Modifier
                             .padding(end = 8.dp, bottom = 8.dp)
-                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
-                            .background(
-                                androidx.compose.ui.graphics.Brush.verticalGradient(
-                                    listOf(
-                                        androidx.compose.ui.graphics.lerp(AfAccent, Color(0xFF020712), 0.93f),
-                                        Color(0xFF020712),
-                                        Color(0xFF01040C)
-                                    )
-                                )
-                            )
-                            .border(1.dp, AfBorder.copy(alpha = 0.35f), androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+                            .afLiquidGlass(androidx.compose.foundation.shape.RoundedCornerShape(16.dp), 0.55f)
                     )
                     .graphicsLayer { alpha = sectionAlpha.value }
             ) {
@@ -307,6 +297,8 @@ fun MainScreen(
                 }
 
                 AfMusicWidget(Modifier.align(Alignment.TopCenter), pauseOnStop = true)
+
+                AfDownloadOverlay()
 
                 TaskMenu(
                     isExpanded = isTaskMenuExpanded,

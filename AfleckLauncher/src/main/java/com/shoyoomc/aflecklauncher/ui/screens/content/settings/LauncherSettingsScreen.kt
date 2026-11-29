@@ -18,6 +18,7 @@
 
 package com.shoyoomc.aflecklauncher.ui.screens.content.settings
 
+import com.shoyoomc.aflecklauncher.ui.screens.main.afLiquidGlass
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.layout.aspectRatio
@@ -148,9 +149,7 @@ private fun AfLinkRow(iconRes: Int, title: String, summary: String, onClick: () 
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
-            .clip(shape)
-            .background(ac.copy(alpha = 0.08f))
-            .border(1.dp, ac.copy(alpha = 0.4f), shape)
+            .afLiquidGlass(shape, 0.25f)
             .clickable(onClick = onClick)
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -182,9 +181,7 @@ private fun AfThemeStudioRow(onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
-            .clip(shape)
-            .background(ac.copy(alpha = 0.08f))
-            .border(1.dp, ac.copy(alpha = 0.4f), shape)
+            .afLiquidGlass(shape, 0.25f)
             .clickable(onClick = onClick)
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,

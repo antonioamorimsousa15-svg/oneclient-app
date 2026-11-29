@@ -279,17 +279,46 @@ internal fun AfPanel(
 ) {
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)
     Box(
-        modifier = modifier
-            .clip(shape)
-            .background(
-                Brush.verticalGradient(
-                    listOf(Color.White.copy(alpha = if (deep) 0.12f else 0.08f), AfAccent.copy(alpha = 0.06f))
-                ),
-                shape
-            )
-            .border(1.dp, Color.White.copy(alpha = 0.16f), shape),
+        modifier = modifier.afLiquidGlass(shape, if (deep) 0.55f else 0.30f),
         content = content
     )
+}
+
+
+/** Vidro líquido ciber: fundo escuro translúcido, reflexo claro no topo, borda neon em degradê e brilho de canto. */
+internal fun Modifier.afLiquidGlass(shape: androidx.compose.ui.graphics.Shape, depth: Float = 0.45f): Modifier = composed {
+    val ac = AfAccent
+    val ac2 = AfAccent2
+    this@composed
+        .clip(shape)
+        .background(
+            Brush.verticalGradient(
+                listOf(
+                    Color.White.copy(alpha = 0.10f),
+                    ac.copy(alpha = 0.06f),
+                    Color.Black.copy(alpha = depth)
+                )
+            ),
+            shape
+        )
+        .border(
+            1.dp,
+            Brush.linearGradient(listOf(Color.White.copy(alpha = 0.38f), ac.copy(alpha = 0.55f), ac2.copy(alpha = 0.10f))),
+            shape
+        )
+        .drawBehind {
+            val h = size.height * 0.5f
+            drawRect(
+                Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.07f), Color.Transparent), startY = 0f, endY = h),
+                size = Size(size.width, h)
+            )
+            val t = 12.dp.toPx()
+            val sw = 2.dp.toPx()
+            drawLine(ac, Offset(0f, sw / 2), Offset(t, sw / 2), sw)
+            drawLine(ac, Offset(sw / 2, 0f), Offset(sw / 2, t), sw)
+            drawLine(ac2, Offset(size.width - t, size.height - sw / 2), Offset(size.width, size.height - sw / 2), sw)
+            drawLine(ac2, Offset(size.width - sw / 2, size.height - t), Offset(size.width - sw / 2, size.height), sw)
+        }
 }
 
 

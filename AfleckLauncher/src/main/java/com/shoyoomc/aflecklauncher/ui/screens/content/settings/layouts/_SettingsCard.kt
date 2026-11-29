@@ -18,6 +18,7 @@
 
 package com.shoyoomc.aflecklauncher.ui.screens.content.settings.layouts
 
+import com.shoyoomc.aflecklauncher.ui.screens.main.afLiquidGlass
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -346,17 +347,7 @@ fun SettingsCardColumn(
         val modShape = AfCutShape(14.dp)
         Column(
             modifier = modifier
-                .clip(modShape)
-                .background(
-                    androidx.compose.ui.graphics.Brush.verticalGradient(
-                        listOf(
-                            androidx.compose.ui.graphics.lerp(androidx.compose.ui.graphics.Color(0xFF020712), ac, 0.14f),
-                            androidx.compose.ui.graphics.Color(0xFF020712)
-                        )
-                    ),
-                    modShape
-                )
-                .border(1.dp, ac.copy(alpha = 0.55f), modShape)
+                .afLiquidGlass(modShape)
                 .drawBehind {
                     val w = 3.dp.toPx()
                     drawRect(ac, topLeft = androidx.compose.ui.geometry.Offset(0f, 14.dp.toPx()), size = androidx.compose.ui.geometry.Size(w, size.height - 28.dp.toPx()))
