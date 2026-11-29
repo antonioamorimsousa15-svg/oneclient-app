@@ -63,6 +63,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.border
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.shoyoomc.aflecklauncher.R
@@ -108,16 +109,28 @@ fun SimpleAlertDialog(
     onDismiss: () -> Unit
 ) {
     AlertDialog(
-        modifier = Modifier.afHud(MaterialTheme.shapes.extraLarge),
+        modifier = Modifier.border(1.5.dp, com.shoyoomc.aflecklauncher.ui.screens.main.AfAccent, com.shoyoomc.aflecklauncher.ui.screens.main.AfCutShape(16.dp)),
+        shape = com.shoyoomc.aflecklauncher.ui.screens.main.AfCutShape(16.dp),
         containerColor = com.shoyoomc.aflecklauncher.ui.screens.main.AfDialogColor,
         onDismissRequest = {
             if (dismissByDialog) onDismiss()
         },
         title = {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge
-            )
+            Column {
+                Text(
+                    text = "AF // SISTEMA",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = com.shoyoomc.aflecklauncher.ui.screens.main.AfAccent
+                )
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLarge
+                )
+                androidx.compose.material3.HorizontalDivider(
+                    modifier = Modifier.padding(top = 8.dp),
+                    color = com.shoyoomc.aflecklauncher.ui.screens.main.AfAccent.copy(alpha = 0.45f)
+                )
+            }
         },
         text = {
             val scrollState = rememberScrollState()
@@ -159,16 +172,28 @@ fun SimpleAlertDialog(
     onDismiss: () -> Unit
 ) {
     AlertDialog(
-        modifier = Modifier.afHud(MaterialTheme.shapes.extraLarge),
+        modifier = Modifier.border(1.5.dp, com.shoyoomc.aflecklauncher.ui.screens.main.AfAccent, com.shoyoomc.aflecklauncher.ui.screens.main.AfCutShape(16.dp)),
+        shape = com.shoyoomc.aflecklauncher.ui.screens.main.AfCutShape(16.dp),
         containerColor = com.shoyoomc.aflecklauncher.ui.screens.main.AfDialogColor,
         onDismissRequest = {
             if (dismissByDialog) onDismiss()
         },
         title = {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge
-            )
+            Column {
+                Text(
+                    text = "AF // SISTEMA",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = com.shoyoomc.aflecklauncher.ui.screens.main.AfAccent
+                )
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLarge
+                )
+                androidx.compose.material3.HorizontalDivider(
+                    modifier = Modifier.padding(top = 8.dp),
+                    color = com.shoyoomc.aflecklauncher.ui.screens.main.AfAccent.copy(alpha = 0.45f)
+                )
+            }
         },
         text = {
             val scrollState = rememberScrollState()
@@ -199,14 +224,26 @@ fun SimpleAlertDialog(
     onDismissRequest: () -> Unit = {}
 ) {
     AlertDialog(
-        modifier = Modifier.afHud(MaterialTheme.shapes.extraLarge),
+        modifier = Modifier.border(1.5.dp, com.shoyoomc.aflecklauncher.ui.screens.main.AfAccent, com.shoyoomc.aflecklauncher.ui.screens.main.AfCutShape(16.dp)),
+        shape = com.shoyoomc.aflecklauncher.ui.screens.main.AfCutShape(16.dp),
         containerColor = com.shoyoomc.aflecklauncher.ui.screens.main.AfDialogColor,
         onDismissRequest = onDismissRequest,
         title = {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge
-            )
+            Column {
+                Text(
+                    text = "AF // SISTEMA",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = com.shoyoomc.aflecklauncher.ui.screens.main.AfAccent
+                )
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLarge
+                )
+                androidx.compose.material3.HorizontalDivider(
+                    modifier = Modifier.padding(top = 8.dp),
+                    color = com.shoyoomc.aflecklauncher.ui.screens.main.AfAccent.copy(alpha = 0.45f)
+                )
+            }
         },
         text = {
             val scrollState = rememberScrollState()
@@ -246,14 +283,26 @@ fun SimpleAlertDialog(
     onDismiss: () -> Unit
 ) {
     AlertDialog(
-        modifier = Modifier.afHud(MaterialTheme.shapes.extraLarge),
+        modifier = Modifier.border(1.5.dp, com.shoyoomc.aflecklauncher.ui.screens.main.AfAccent, com.shoyoomc.aflecklauncher.ui.screens.main.AfCutShape(16.dp)),
+        shape = com.shoyoomc.aflecklauncher.ui.screens.main.AfCutShape(16.dp),
         containerColor = com.shoyoomc.aflecklauncher.ui.screens.main.AfDialogColor,
         onDismissRequest = onDismiss,
         title = {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge
-            )
+            Column {
+                Text(
+                    text = "AF // SISTEMA",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = com.shoyoomc.aflecklauncher.ui.screens.main.AfAccent
+                )
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLarge
+                )
+                androidx.compose.material3.HorizontalDivider(
+                    modifier = Modifier.padding(top = 8.dp),
+                    color = com.shoyoomc.aflecklauncher.ui.screens.main.AfAccent.copy(alpha = 0.45f)
+                )
+            }
         },
         text = {
             val scrollState = rememberScrollState()
@@ -680,9 +729,9 @@ fun ProgressDialog(
 ) {
     Dialog(onDismissRequest = {}) {
         Surface(
-            modifier = Modifier.afHud(MaterialTheme.shapes.extraLarge),
-            shape = MaterialTheme.shapes.extraLarge,
-            color = cardColor(false),
+            modifier = Modifier.border(1.5.dp, com.shoyoomc.aflecklauncher.ui.screens.main.AfAccent, com.shoyoomc.aflecklauncher.ui.screens.main.AfCutShape(16.dp)),
+            shape = com.shoyoomc.aflecklauncher.ui.screens.main.AfCutShape(16.dp),
+            color = com.shoyoomc.aflecklauncher.ui.screens.main.AfDialogColor,
             contentColor = onCardColor(),
             shadowElevation = 0.dp,
         ) {
@@ -692,6 +741,7 @@ fun ProgressDialog(
                     .wrapContentHeight(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                Text("AF // CARREGANDO", style = MaterialTheme.typography.labelSmall, color = com.shoyoomc.aflecklauncher.ui.screens.main.AfAccent)
                 Text(title, style = MaterialTheme.typography.titleMedium)
                 text?.let {
                     Text(text = it, style = MaterialTheme.typography.labelSmall)

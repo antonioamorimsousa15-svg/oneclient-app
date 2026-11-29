@@ -315,9 +315,11 @@ fun ShadersManagerScreen(
 
         val ctx = rememberAnimatedContext(isVisible = isVisible)
 
+        Row(modifier = Modifier.fillMaxSize()) {
         VersionChunkBackground(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxHeight()
+                .weight(1f)
                 .padding(all = 12.dp)
                 .animated(ctx),
             paddingValues = PaddingValues()
@@ -412,6 +414,16 @@ fun ShadersManagerScreen(
                     }
                 }
             }
+        }
+        com.shoyoomc.aflecklauncher.ui.screens.main.AfInfoPanel(
+            code = "AF // SHADERS",
+            title = "Shaders",
+            description = "Shaderpacks desta versão. Importe arquivos .zip ou baixe direto pelo launcher.",
+            folder = "/shaderpacks",
+            tips = listOf("Shaders precisam do Iris ou do OptiFine instalado na versão.","Ative o shader no jogo em Opções > Shaders.","Shaders pesados derrubam o FPS. Teste um de cada vez."),
+            iconRes = com.shoyoomc.aflecklauncher.R.drawable.af_sym_shaders,
+            modifier = Modifier.fillMaxHeight().padding(end = 12.dp, top = 12.dp, bottom = 12.dp)
+        )
         }
     }
 }

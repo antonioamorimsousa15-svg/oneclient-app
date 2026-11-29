@@ -532,9 +532,11 @@ fun ServerListScreen(
             }
         )
 
+        Row(modifier = Modifier.fillMaxSize()) {
         VersionChunkBackground(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxHeight()
+                .weight(1f)
                 .padding(all = 12.dp)
                 .animated(ctx),
             paddingValues = PaddingValues()
@@ -604,6 +606,16 @@ fun ServerListScreen(
                     }
                 }
             }
+        }
+        com.shoyoomc.aflecklauncher.ui.screens.main.AfInfoPanel(
+            code = "AF // SERVIDORES",
+            title = "Servidores",
+            description = "Servidores salvos desta versão. Adicione um servidor para entrar rápido assim que abrir o jogo.",
+            folder = "/servers.dat",
+            tips = listOf("A lista é a mesma que aparece em Multijogador dentro do jogo.","Toque em ▶ para entrar direto no servidor.","Atualize a lista para ver o ping e os jogadores online."),
+            iconRes = com.shoyoomc.aflecklauncher.R.drawable.af_sym_download,
+            modifier = Modifier.fillMaxHeight().padding(end = 12.dp, top = 12.dp, bottom = 12.dp)
+        )
         }
     }
 }

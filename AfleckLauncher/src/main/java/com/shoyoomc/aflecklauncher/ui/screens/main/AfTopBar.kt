@@ -49,20 +49,20 @@ fun AfTopBar(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Pill(onClick = onLogo) {
+        Pill(onClick = onLogo, modifier = Modifier.width(205.dp)) {
             androidx.compose.foundation.Image(
                 painterResource(R.drawable.af_logo), null,
-                modifier = Modifier.size(54.dp).clip(AfHexShape()),
+                modifier = Modifier.size(46.dp).clip(AfHexShape()),
                 contentScale = androidx.compose.ui.layout.ContentScale.Crop
             )
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(8.dp))
             Column {
-                Text("AFLECK", color = AfText, fontSize = 24.sp, fontFamily = AfCondensed, letterSpacing = 3.sp, maxLines = 1)
+                Text("AFLECK", color = AfText, fontSize = 22.sp, fontFamily = AfCondensed, letterSpacing = 3.sp, maxLines = 1)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("NEXT-GENERATION GAME LAUNCHER", color = AfDim, fontSize = 8.sp, fontFamily = AfCondensed, letterSpacing = 1.2.sp, maxLines = 1)
+                    Text("LAUNCHER", color = AfDim, fontSize = 9.sp, fontFamily = AfCondensed, letterSpacing = 1.5.sp, maxLines = 1)
                     Spacer(Modifier.width(6.dp))
                     Box(Modifier.border(1.dp, AfAccent, RoundedCornerShape(10.dp)).padding(horizontal = 6.dp, vertical = 0.dp)) {
-                        Text("r" + BuildConfig.VERSION_NAME.removePrefix("r") + " P101", color = AfAccent, fontSize = 9.sp, fontFamily = AfCondensed, maxLines = 1)
+                        Text("r" + BuildConfig.VERSION_NAME.removePrefix("r").removeSuffix("-debug"), color = AfAccent, fontSize = 9.sp, fontFamily = AfCondensed, maxLines = 1)
                     }
                 }
             }
@@ -97,9 +97,9 @@ fun AfTopBar(
 }
 
 @Composable
-private fun Pill(onClick: (() -> Unit)? = null, content: @Composable RowScope.() -> Unit) {
+private fun Pill(onClick: (() -> Unit)? = null, modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
     Row(
-        modifier = Modifier.afDarkGlass(AfBorder, radius = 24.dp)
+        modifier = modifier.afDarkGlass(AfBorder, radius = 24.dp)
             .then(if (onClick != null) Modifier.afClick(onClick) else Modifier)
             .padding(start = 5.dp, end = 16.dp, top = 5.dp, bottom = 5.dp),
         verticalAlignment = Alignment.CenterVertically,

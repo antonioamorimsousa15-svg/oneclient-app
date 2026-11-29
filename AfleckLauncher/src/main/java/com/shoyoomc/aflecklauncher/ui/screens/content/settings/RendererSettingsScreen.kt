@@ -122,58 +122,63 @@ fun RendererSettingsScreen(
                     }
                     var showConfigDialog by remember { mutableStateOf(false) }
 
+                    var rendererOpen by remember { mutableStateOf(false) }
                     Column(
-                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp)
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    stringResource(R.string.settings_renderer_global_renderer_title),
-                                    color = com.shoyoomc.aflecklauncher.ui.screens.main.AfText,
-                                    fontSize = 18.sp, fontWeight = FontWeight.Bold
-                                )
-                                Text(
-                                    stringResource(R.string.settings_renderer_global_renderer_summary),
-                                    color = com.shoyoomc.aflecklauncher.ui.screens.main.AfDim,
-                                    fontSize = 12.sp
-                                )
-                            }
-                            if (configurableRenderer != null) {
-                                IconButton(onClick = { showConfigDialog = true }) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.af_sym_settings),
-                                        contentDescription = stringResource(R.string.settings_renderer_config_title)
-                                    )
+                        com.shoyoomc.aflecklauncher.ui.screens.content.settings.layouts.SettingsCard(
+                            position = com.shoyoomc.aflecklauncher.ui.screens.content.settings.layouts.CardPosition.Top,
+                            modifier = Modifier.fillMaxWidth(),
+                            title = stringResource(R.string.settings_renderer_global_renderer_title),
+                            summary = currentRenderer?.getRendererName() ?: stringResource(R.string.settings_renderer_global_renderer_summary),
+                            onClick = { rendererOpen = !rendererOpen },
+                            trailingIcon = {
+                                if (configurableRenderer != null) {
+                                    IconButton(onClick = { showConfigDialog = true }) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.af_sym_settings),
+                                            contentDescription = stringResource(R.string.settings_renderer_config_title)
+                                        )
+                                    }
                                 }
-                            }
-                            IconButton(
-                                onClick = {
-                                    eventViewModel.sendDLPlugin(
-                                        githubLink = URL_GITHUB_RENDERER_PLUGINS,
-                                        cloudDrives = listOf(
-                                            EventViewModel.Event.DownloadPlugins.CloudDrive(
-                                                language = "zh",
-                                                link = URL_CLOUD_RENDERER_PLUGINS
+                                IconButton(
+                                    onClick = {
+                                        eventViewModel.sendDLPlugin(
+                                            githubLink = URL_GITHUB_RENDERER_PLUGINS,
+                                            cloudDrives = listOf(
+                                                EventViewModel.Event.DownloadPlugins.CloudDrive(
+                                                    language = "zh",
+                                                    link = URL_CLOUD_RENDERER_PLUGINS
+                                                )
                                             )
                                         )
+                                    }
+                                ) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.af_sym_download),
+                                        contentDescription = stringResource(R.string.generic_download)
                                     )
                                 }
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.af_sym_download),
-                                    contentDescription = stringResource(R.string.generic_download)
-                                )
+                                Text(if (rendererOpen) "⌃" else "⌄")
                             }
-                        }
-                        com.shoyoomc.aflecklauncher.ui.screens.main.AfPickGrid(Renderers.getRenderers()) { r, cardModifier ->
-                            com.shoyoomc.aflecklauncher.ui.screens.main.AfPickCard(
-                                title = r.getRendererName(),
-                                selected = r.getUniqueIdentifier() == currentRendererId,
-                                modifier = cardModifier,
-                                onClick = { AllSettings.renderer.save(r.getUniqueIdentifier()) },
-                                summary = { RendererSummaryLayout(r) }
-                            )
+                        )
+                        if (rendererOpen) {
+                            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                                com.shoyoomc.aflecklauncher.ui.screens.main.AfPickGrid(Renderers.getRenderers()) { r, cardModifier ->
+                                    com.shoyoomc.aflecklauncher.ui.screens.main.AfPickCard(
+                                        title = r.getRendererName(),
+                                        selected = r.getUniqueIdentifier() == currentRendererId,
+                                        modifier = cardModifier,
+                                        onClick = {
+                                            AllSettings.renderer.save(r.getUniqueIdentifier())
+                                            rendererOpen = false
+                                        },
+                                        summary = { RendererSummaryLayout(r) }
+                                    )
+                                }
+                            }
                         }
                     }
 

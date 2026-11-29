@@ -317,9 +317,11 @@ fun ResourcePackManageScreen(
 
         val ctx = rememberAnimatedContext(isVisible = isVisible)
 
+        Row(modifier = Modifier.fillMaxSize()) {
         VersionChunkBackground(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxHeight()
+                .weight(1f)
                 .padding(all = 12.dp)
                 .animated(ctx),
             paddingValues = PaddingValues()
@@ -418,6 +420,16 @@ fun ResourcePackManageScreen(
                     }
                 }
             }
+        }
+        com.shoyoomc.aflecklauncher.ui.screens.main.AfInfoPanel(
+            code = "AF // TEXTURAS",
+            title = "Texturas",
+            description = "Pacotes de textura desta versão. Importe arquivos .zip ou baixe direto pelo launcher.",
+            folder = "/resourcepacks",
+            tips = listOf("Depois de instalar, ative o pacote no jogo em Opções > Pacotes de recursos.","O número no nome (como 64x) é o tamanho das texturas. Quanto maior, mais pesado.","Pacotes de cima têm prioridade sobre os de baixo."),
+            iconRes = com.shoyoomc.aflecklauncher.R.drawable.af_sym_paint,
+            modifier = Modifier.fillMaxHeight().padding(end = 12.dp, top = 12.dp, bottom = 12.dp)
+        )
         }
     }
 }

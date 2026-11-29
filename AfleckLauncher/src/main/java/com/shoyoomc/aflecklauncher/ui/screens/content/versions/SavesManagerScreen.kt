@@ -18,6 +18,7 @@
 
 package com.shoyoomc.aflecklauncher.ui.screens.content.versions
 
+import androidx.compose.foundation.layout.fillMaxHeight
 import android.content.Context
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.basicMarquee
@@ -338,9 +339,11 @@ fun SavesManagerScreen(
 
         val ctx = rememberAnimatedContext(isVisible = isVisible)
 
+        Row(modifier = Modifier.fillMaxSize()) {
         VersionChunkBackground(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxHeight()
+                .weight(1f)
                 .padding(all = 12.dp)
                 .animated(ctx),
             paddingValues = PaddingValues()
@@ -434,6 +437,16 @@ fun SavesManagerScreen(
                     }
                 }
             }
+        }
+        com.shoyoomc.aflecklauncher.ui.screens.main.AfInfoPanel(
+            code = "AF // MUNDOS",
+            title = "Mundos",
+            description = "Os mundos salvos desta versão. Importe em .zip, faça backup ou apague os que não usa mais.",
+            folder = "/saves",
+            tips = listOf("Cada mundo é uma pasta dentro de saves.","Faça um backup antes de mudar a versão do jogo.","Toque em um mundo para abrir direto nele."),
+            iconRes = com.shoyoomc.aflecklauncher.R.drawable.af_sym_saves,
+            modifier = Modifier.fillMaxHeight().padding(end = 12.dp, top = 12.dp, bottom = 12.dp)
+        )
         }
     }
 }

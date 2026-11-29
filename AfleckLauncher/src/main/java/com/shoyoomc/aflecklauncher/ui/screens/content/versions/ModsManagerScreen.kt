@@ -670,9 +670,11 @@ fun ModsManagerScreen(
 
         val ctx = rememberAnimatedContext(isVisible = isVisible)
 
+        Row(modifier = Modifier.fillMaxSize()) {
         VersionChunkBackground(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxHeight()
+                .weight(1f)
                 .padding(all = 12.dp)
                 .animated(ctx),
             paddingValues = PaddingValues()
@@ -818,6 +820,16 @@ fun ModsManagerScreen(
                     }
                 }
             }
+        }
+        com.shoyoomc.aflecklauncher.ui.screens.main.AfInfoPanel(
+            code = "AF // MODS",
+            title = "Mods",
+            description = "Todos os mods instalados nesta versão. Ative, desative, atualize ou apague cada um.",
+            folder = "/mods",
+            tips = listOf("Toque em Importar para adicionar arquivos .jar.","Desmarque a caixa para desativar um mod sem apagá-lo.","Use o botão Download para buscar mods novos."),
+            iconRes = com.shoyoomc.aflecklauncher.R.drawable.af_sym_mods,
+            modifier = Modifier.fillMaxHeight().padding(end = 12.dp, top = 12.dp, bottom = 12.dp)
+        )
         }
     }
 }

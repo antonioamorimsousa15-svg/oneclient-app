@@ -342,12 +342,30 @@ fun SettingsCardColumn(
         LocalSettingsGroup provides true,
         LocalContentColor provides onCardColor()
     ) {
+        val ac = com.shoyoomc.aflecklauncher.ui.screens.main.AfAccent
+        val modShape = AfCutShape(14.dp)
         Column(
             modifier = modifier
-                .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.38f), AfCutShape(18.dp))
-                .afHud(AfCutShape(18.dp))
-                .border(2.dp, com.shoyoomc.aflecklauncher.ui.screens.main.AfAccent, androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
-                .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)),
+                .clip(modShape)
+                .background(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(
+                        listOf(
+                            androidx.compose.ui.graphics.lerp(androidx.compose.ui.graphics.Color(0xFF020712), ac, 0.14f),
+                            androidx.compose.ui.graphics.Color(0xFF020712)
+                        )
+                    ),
+                    modShape
+                )
+                .border(1.dp, ac.copy(alpha = 0.55f), modShape)
+                .drawBehind {
+                    val w = 3.dp.toPx()
+                    drawRect(ac, topLeft = androidx.compose.ui.geometry.Offset(0f, 14.dp.toPx()), size = androidx.compose.ui.geometry.Size(w, size.height - 28.dp.toPx()))
+                    val t = 14.dp.toPx()
+                    val sw = 2.dp.toPx()
+                    drawLine(ac, androidx.compose.ui.geometry.Offset(size.width - t, size.height - sw / 2), androidx.compose.ui.geometry.Offset(size.width, size.height - sw / 2), sw)
+                    drawLine(ac, androidx.compose.ui.geometry.Offset(size.width - sw / 2, size.height - t), androidx.compose.ui.geometry.Offset(size.width - sw / 2, size.height), sw)
+                }
+                .padding(start = 3.dp),
             verticalArrangement = Arrangement.spacedBy(0.dp),
             content = content
         )

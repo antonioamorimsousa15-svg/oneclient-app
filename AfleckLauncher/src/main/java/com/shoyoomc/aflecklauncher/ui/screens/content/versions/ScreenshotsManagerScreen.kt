@@ -479,9 +479,11 @@ fun ScreenshotsManagerScreen(
 
         val ctx = rememberAnimatedContext(isVisible = isVisible)
 
+        Row(modifier = Modifier.fillMaxSize()) {
         VersionChunkBackground(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxHeight()
+                .weight(1f)
                 .padding(all = 12.dp)
                 .animated(ctx),
             paddingValues = PaddingValues()
@@ -556,6 +558,16 @@ fun ScreenshotsManagerScreen(
                     }
                 }
             }
+        }
+        com.shoyoomc.aflecklauncher.ui.screens.main.AfInfoPanel(
+            code = "AF // PRINTS",
+            title = "Prints",
+            description = "As capturas de tela tiradas nesta versão do jogo.",
+            folder = "/screenshots",
+            tips = listOf("Toque numa imagem para ver, compartilhar ou apagar.","Apague prints antigos para liberar espaço.","As capturas ficam na pasta screenshots da versão."),
+            iconRes = com.shoyoomc.aflecklauncher.R.drawable.af_sym_extra,
+            modifier = Modifier.fillMaxHeight().padding(end = 12.dp, top = 12.dp, bottom = 12.dp)
+        )
         }
     }
 }

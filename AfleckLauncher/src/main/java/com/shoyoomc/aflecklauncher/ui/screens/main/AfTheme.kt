@@ -277,9 +277,17 @@ internal fun AfPanel(
     deep: Boolean = false,
     content: @Composable BoxScope.() -> Unit
 ) {
-    val shape = androidx.compose.foundation.shape.RoundedCornerShape(radius.coerceAtMost(28.dp))
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)
     Box(
-        modifier = modifier.afHudScreen(backing = if (deep) 0.82f else 0f, glow = false),
+        modifier = modifier
+            .clip(shape)
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color.White.copy(alpha = if (deep) 0.12f else 0.08f), AfAccent.copy(alpha = 0.06f))
+                ),
+                shape
+            )
+            .border(1.dp, Color.White.copy(alpha = 0.16f), shape),
         content = content
     )
 }
@@ -505,10 +513,10 @@ internal fun Modifier.afScanLine(): Modifier = this.drawBehind {
 
 
 /** Cor firme (mas na cor do tema) para janelas por cima de outras telas. */
-internal val AfDialogColor: Color get() = androidx.compose.ui.graphics.lerp(AfThemeState.base, AfAccent, 0.14f).copy(alpha = 0.84f)
+internal val AfDialogColor: Color get() = androidx.compose.ui.graphics.lerp(Color(0xFF01040C), AfAccent, 0.16f)
 
 internal fun Modifier.afDialogBacking(shape: androidx.compose.ui.graphics.Shape): Modifier =
-    this.clip(shape).background(AfDialogColor, shape)
+    this.clip(shape).background(AfDialogColor, shape).border(1.5.dp, AfAccent, shape)
 
 /** Moldura Afleck Forja: painel escuro com cantos chanfrados e contorno neon laranja com luz difusa. */
 class AfHudFrameShape : androidx.compose.ui.graphics.Shape {

@@ -139,6 +139,76 @@ private sealed interface CustomColorOperation {
     data object Dialog: CustomColorOperation
 }
 
+/** Linha com caixa de ícone, título, resumo e seta à direita. */
+@Composable
+private fun AfLinkRow(iconRes: Int, title: String, summary: String, onClick: () -> Unit) {
+    val ac = com.shoyoomc.aflecklauncher.ui.screens.main.AfAccent
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .clip(shape)
+            .background(ac.copy(alpha = 0.08f))
+            .border(1.dp, ac.copy(alpha = 0.4f), shape)
+            .clickable(onClick = onClick)
+            .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Box(
+            Modifier.size(56.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
+                .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(ac, com.shoyoomc.aflecklauncher.ui.screens.main.AfAccent2))),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(painterResource(iconRes), null, tint = androidx.compose.ui.graphics.Color(0xFF020712), modifier = Modifier.size(28.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(title, color = com.shoyoomc.aflecklauncher.ui.screens.main.AfText, fontSize = 18.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            Text(summary, color = com.shoyoomc.aflecklauncher.ui.screens.main.AfDim, fontSize = 12.sp)
+        }
+        Text("›", color = ac, fontSize = 24.sp)
+    }
+}
+
+/** Linha "Estúdio de temas": ícone, texto e o tema atual à direita. */
+@Composable
+private fun AfThemeStudioRow(onClick: () -> Unit) {
+    val ac = com.shoyoomc.aflecklauncher.ui.screens.main.AfAccent
+    val themeName = com.shoyoomc.aflecklauncher.ui.screens.main.AfThemeState.themes
+        .find { it.id == com.shoyoomc.aflecklauncher.ui.screens.main.AfThemeState.themeId }?.name ?: ""
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .clip(shape)
+            .background(ac.copy(alpha = 0.08f))
+            .border(1.dp, ac.copy(alpha = 0.4f), shape)
+            .clickable(onClick = onClick)
+            .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Box(
+            Modifier.size(56.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
+                .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(ac, com.shoyoomc.aflecklauncher.ui.screens.main.AfAccent2))),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(painterResource(R.drawable.af_sym_paint), null, tint = androidx.compose.ui.graphics.Color(0xFF020712), modifier = Modifier.size(28.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text("Estúdio de temas", color = com.shoyoomc.aflecklauncher.ui.screens.main.AfText, fontSize = 18.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            Text("Troque o tema do Afleck com prévia da tela inicial, ajustes de cor e degradê animado.", color = com.shoyoomc.aflecklauncher.ui.screens.main.AfDim, fontSize = 12.sp)
+        }
+        Column(horizontalAlignment = Alignment.End) {
+            Text("TEMA ATUAL", color = ac, fontSize = 10.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            Text(themeName, color = com.shoyoomc.aflecklauncher.ui.screens.main.AfText, fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+        }
+        Text("›", color = ac, fontSize = 24.sp)
+    }
+}
+
 /** Faixa do tema: 1560 x 455, retângulo de canto pequeno. A foto escolhida na galeria cobre a faixa inteira e uma luz branca vai e volta por cima. */
 @Composable
 private fun AfThemeBanner(onPickImage: () -> Unit) {
@@ -296,7 +366,7 @@ fun LauncherSettingsScreen(
                             com.shoyoomc.aflecklauncher.ui.screens.main.rememberAfSlot("themeBanner")
                         ) { showBannerPicker = false }
                     }
-                    AfThemeBanner(onPickImage = { showThemeStudio = true })
+                    AfThemeStudioRow(onClick = { showThemeStudio = true })
 
                     SwitchSettingsCard(
                         modifier = Modifier.fillMaxWidth(),
@@ -324,13 +394,11 @@ fun LauncherSettingsScreen(
                         .animated(ctx)
                 ) {
                     var wallpaperOpen by remember { mutableStateOf(false) }
-                    SettingsCard(
-                        position = CardPosition.Top,
-                        modifier = Modifier.fillMaxWidth(),
-                        title = "Wallpapers e Animações do Launcher",
+                    AfLinkRow(
+                        iconRes = R.drawable.ic_image_filled,
+                        title = "Wallpaper principal e outros",
                         summary = "Wallpaper · Brilho · Animações de transição",
-                        onClick = { wallpaperOpen = true },
-                        trailingIcon = { Text("›", style = MaterialTheme.typography.titleLarge) }
+                        onClick = { wallpaperOpen = true }
                     )
                     if (wallpaperOpen) {
                         AfWallpaperAnimDialog(submitError = submitError, onClose = { wallpaperOpen = false })
