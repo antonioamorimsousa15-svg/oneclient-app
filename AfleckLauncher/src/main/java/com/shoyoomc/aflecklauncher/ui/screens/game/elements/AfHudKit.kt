@@ -177,77 +177,61 @@ internal fun AfTechCell(
     }
 }
 
-/** Cabeçalho técnico dos painéis: código do módulo, título, sinal, fechar e régua. */
+/** Cabeçalho dos painéis: ícone redondo em degradê, rótulo do módulo, título, botão ✕ redondo e linha divisória. */
 @Composable
-internal fun AfTechHeader(code: String, title: String, onClose: () -> Unit) {
-    val shape = RoundedCornerShape(5.dp)
+internal fun AfTechHeader(code: String, title: String, onClose: () -> Unit, iconRes: Int? = null) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Box(
             modifier = Modifier
-                .clip(shape)
-                .background(AfAccent.copy(alpha = 0.14f))
-                .border(1.dp, AfAccent, shape)
-                .padding(horizontal = 8.dp, vertical = 4.dp)
+                .size(46.dp)
+                .clip(androidx.compose.foundation.shape.CircleShape)
+                .background(Brush.linearGradient(listOf(AfAccent, com.shoyoomc.aflecklauncher.ui.screens.main.AfAccent2))),
+            contentAlignment = Alignment.Center
         ) {
-            Text(
-                text = code,
-                color = AfAccent,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                fontFamily = AfCondensed,
-                letterSpacing = 1.5.sp
-            )
+            if (iconRes != null) {
+                Icon(painterResource(iconRes), null, tint = Color(0xFF0B2A52), modifier = Modifier.size(24.dp))
+            } else {
+                Text(code, color = Color(0xFF0B2A52), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            }
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "AFLECK // MÓDULO",
-                color = AfDim,
-                fontSize = 9.sp,
-                fontFamily = AfCondensed,
+                text = "AF // MÓDULO",
+                color = AfAccent,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
                 letterSpacing = 2.sp
             )
             Text(
-                text = title,
+                text = title.lowercase().replaceFirstChar { it.uppercase() },
                 color = AfText,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                fontFamily = AfCondensed,
-                letterSpacing = 2.sp
+                fontSize = 21.sp,
+                fontWeight = FontWeight.Bold
             )
         }
         Box(
             modifier = Modifier
-                .size(44.dp)
-                .clip(shape)
-                .border(1.dp, AfBorder, shape)
+                .size(42.dp)
+                .clip(androidx.compose.foundation.shape.CircleShape)
+                .border(1.dp, Color.White.copy(alpha = 0.6f), androidx.compose.foundation.shape.CircleShape)
                 .afClick(onClose),
             contentAlignment = Alignment.Center
         ) {
-            Text("✕", color = AfText, fontSize = 14.sp)
+            Text("✕", color = AfText, fontSize = 15.sp)
         }
     }
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(8.dp)
+            .height(2.dp)
             .padding(horizontal = 12.dp)
-            .drawBehind {
-                drawLine(
-                    Brush.horizontalGradient(
-                        listOf(Color.Transparent, AfAccent, AfAccent.copy(alpha = 0.3f), Color.Transparent)
-                    ),
-                    Offset(0f, size.height - 1f),
-                    Offset(size.width, size.height - 1f),
-                    1.5f.dp.toPx()
-                )
-            }
-            .afTechRuler()
+            .background(Color.White.copy(alpha = 0.25f))
     )
 }
 

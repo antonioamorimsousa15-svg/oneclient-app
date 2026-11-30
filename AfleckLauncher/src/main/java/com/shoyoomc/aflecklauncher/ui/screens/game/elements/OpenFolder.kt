@@ -18,6 +18,10 @@
 
 package com.shoyoomc.aflecklauncher.ui.screens.game.elements
 
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -160,7 +164,7 @@ fun OpenFolderLayer(
 
     Box(
         modifier = modifier,
-        contentAlignment = Alignment.CenterEnd
+        contentAlignment = Alignment.Center
     ) {
         if (operation is OpenFolderOperation.OpenFolder) {
             //这里不给动画，尽快恢复触控
@@ -176,23 +180,20 @@ fun OpenFolderLayer(
         }
 
         Box(
-            modifier = Modifier.fillMaxWidth(0.4f)
+            modifier = Modifier.fillMaxWidth(0.52f).fillMaxHeight(0.86f)
         ) {
             AnimatedVisibility(
                 visible = operation is OpenFolderOperation.OpenFolder,
-                enter = fadeIn() + slideInHorizontally(
-                    animationSpec = getEnterTween()
-                ) {
-                    if (isRtl) -40 else 40
-                },
-                exit = fadeOut() + slideOutHorizontally {
-                    if (isRtl) -40 else 40
-                }
+                enter = fadeIn() + androidx.compose.animation.scaleIn(initialScale = 0.92f),
+                exit = fadeOut() + androidx.compose.animation.scaleOut(targetScale = 0.92f)
             ) {
-                BackgroundCard(
-                    modifier = Modifier.padding(all = 12.dp),
-                    influencedByBackground = false,
-                    shape = MaterialTheme.shapes.extraLarge
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(all = 12.dp)
+                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp))
+                        .background(com.shoyoomc.aflecklauncher.ui.screens.main.AfDialogColor)
+                        .border(1.5.dp, com.shoyoomc.aflecklauncher.ui.screens.main.AfAccent, androidx.compose.foundation.shape.RoundedCornerShape(24.dp))
                 ) {
                     Column(
                         modifier = Modifier.fillMaxSize(),

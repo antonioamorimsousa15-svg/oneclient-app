@@ -903,7 +903,7 @@ private fun GameInfoBox(
     modifier: Modifier = Modifier,
 ) {
     AnimatedVisibility(
-        visible = visible,
+        visible = false, // cartão de inicialização removido a pedido
         enter = fadeIn(),
         exit = fadeOut(),
         modifier = modifier

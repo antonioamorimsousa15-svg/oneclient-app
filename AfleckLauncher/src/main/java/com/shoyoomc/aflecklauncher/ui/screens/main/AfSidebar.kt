@@ -50,7 +50,7 @@ fun AfSidebar(
     val panelShape = androidx.compose.foundation.shape.RoundedCornerShape(if (AfThemeState.roundStyle) 30.dp else 5.dp)
     Box(
         modifier = modifier.width(205.dp).fillMaxHeight()
-            .afHudFrame(backing = 0.14f)
+            .afLiquidGlass(androidx.compose.foundation.shape.RoundedCornerShape(30.dp), 0.35f)
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(10.dp).verticalScroll(rememberScrollState()),
@@ -67,28 +67,33 @@ fun AfSidebar(
 
 @Composable
 private fun NavPill(icon: Int, code: String, label: String, selected: Boolean, onClick: () -> Unit) {
-    val color = if (selected) AfAccent else AfBorder
+    val pill = androidx.compose.foundation.shape.RoundedCornerShape(28.dp)
     Row(
         modifier = Modifier.fillMaxWidth().height(55.dp)
-            .afDarkGlass(color, selected, 28.dp)
+            .clip(pill)
+            .then(
+                if (selected) Modifier
+                    .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(AfAccent, AfAccent2)), pill)
+                    .border(1.2.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.8f), pill)
+                else Modifier.afLiquidGlass(pill, 0.25f)
+            )
             .afClick(onClick)
-            .padding(horizontal = 6.dp),
+            .padding(horizontal = 7.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier.size(41.dp)
-                .clip(AfHexShape()).border(1.2.dp, color, AfHexShape()),
+                .clip(androidx.compose.foundation.shape.CircleShape)
+                .background(if (selected) AfNavy.copy(alpha = 0.85f) else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.14f))
+                .border(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.55f), androidx.compose.foundation.shape.CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Icon(painterResource(icon), null, tint = AfText, modifier = Modifier.size(22.dp))
         }
         Spacer(Modifier.width(12.dp))
-        Column {
-            Text(code, color = if (selected) AfNavy.copy(alpha = 0.7f) else AfAccent, fontSize = 10.sp, fontFamily = AfCondensed, letterSpacing = 2.sp, maxLines = 1)
-            Text(
-                label.uppercase(), color = if (selected) AfNavy else AfText,
-                fontSize = 17.sp, fontFamily = AfCondensed, letterSpacing = 1.sp, maxLines = 1
-            )
-        }
+        Text(
+            label, color = if (selected) AfNavy else AfText,
+            fontSize = 17.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1
+        )
     }
 }

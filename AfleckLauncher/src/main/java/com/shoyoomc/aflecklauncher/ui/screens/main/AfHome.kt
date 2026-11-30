@@ -278,7 +278,7 @@ private fun AfHomeContent(
                 Modifier.weight(1.0f).fillMaxHeight().clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
                     .border(1.5.dp, AfBorder, androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
             ) {
-                AfSlotImage(slot916, R.drawable.af_bg, Modifier.fillMaxSize())
+                AfSlotImage(slot916, R.drawable.af_bg_gears, Modifier.fillMaxSize())
                 Box(Modifier.align(Alignment.TopEnd).padding(8.dp).afClick { onEdit("card916") }) {
                     AfIconCircle(R.drawable.ic_image_filled, size = 40.dp)
                 }
@@ -390,7 +390,7 @@ private fun HomeShortcutCard(modifier: Modifier, icon: Int, title: String, subti
 
 /** Cabeça (rosto + camada externa) da skin, sem suavização. */
 @Composable
-private fun HomeSkinHead(file: java.io.File, modifier: Modifier = Modifier) {
+internal fun HomeSkinHead(file: java.io.File, modifier: Modifier = Modifier) {
     val bmp by androidx.compose.runtime.produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, file) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             runCatching { android.graphics.BitmapFactory.decodeFile(file.absolutePath)?.asImageBitmap() }.getOrNull()

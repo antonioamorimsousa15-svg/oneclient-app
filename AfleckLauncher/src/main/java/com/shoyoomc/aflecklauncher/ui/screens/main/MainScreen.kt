@@ -296,7 +296,6 @@ fun MainScreen(
                     AfAppearance(bgSlot = bgSlot, onClose = { showAppearance = false })
                 }
 
-                AfMusicWidget(Modifier.align(Alignment.TopCenter), pauseOnStop = true)
 
                 AfDownloadOverlay()
 

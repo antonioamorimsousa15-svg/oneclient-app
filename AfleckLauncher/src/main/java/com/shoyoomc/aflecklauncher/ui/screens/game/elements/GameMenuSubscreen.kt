@@ -50,6 +50,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import com.shoyoomc.aflecklauncher.ui.screens.main.AfAccent
+import com.shoyoomc.aflecklauncher.ui.screens.main.AfAccent2
+import com.shoyoomc.aflecklauncher.ui.screens.main.AfDim
+import com.shoyoomc.aflecklauncher.ui.screens.main.afLiquidGlass
+import com.shoyoomc.aflecklauncher.ui.screens.main.afLiquidPrism
 import com.shoyoomc.aflecklauncher.ui.screens.main.AfCutShape
 import com.shoyoomc.aflecklauncher.ui.screens.main.AfIconCircle
 import com.shoyoomc.aflecklauncher.ui.screens.main.AfNavy
@@ -145,9 +149,10 @@ private val controlTabs = listOf(
     IconTab(R.drawable.ic_mobile_rotate_filled)
 )
 
-private enum class DockPanel(val title: String) {
-    Controls("CONTROLES"), Gestures("GESTOS"), Mouse("MOUSE"), Gamepad("CONTROLE / GAMEPAD"),
-    Gyro("GIROSCÓPIO"), Resolution("RESOLUÇÃO E TELA"), Game("MENU DO JOGO"), Music("MÚSICA")
+private enum class DockPanel(val title: String, val left: Boolean) {
+    Controls("CONTROLES", true), Gestures("GESTOS", true), Mouse("MOUSE", true), Gamepad("CONTROLE / GAMEPAD", true),
+    Gyro("GIROSCÓPIO", true), Resolution("RESOLUÇÃO E TELA", false), Game("MENU FLUTUANTE", false),
+    Perf("FPS E MEMÓRIA", false), Music("MÚSICA", false)
 }
 
 @Composable
@@ -170,6 +175,7 @@ fun GameMenuSubscreen(
 ) {
     val visible = state == MenuState.SHOW
     var panel by remember { mutableStateOf<DockPanel?>(null) }
+    var panelLeft by remember { mutableStateOf(true) }
     LaunchedEffect(visible) { if (!visible) panel = null }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -188,7 +194,6 @@ fun GameMenuSubscreen(
             )
         }
 
-        AfMusicWidget(Modifier.align(Alignment.TopCenter), showCapsule = !(visible && panel == null))
 
         AnimatedVisibility(
             modifier = Modifier.align(Alignment.TopCenter),
@@ -197,12 +202,12 @@ fun GameMenuSubscreen(
             exit = fadeOut() + slideOutVertically { -it }
         ) {
             Column(
-                modifier = Modifier.padding(top = 8.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 AfGameDock(
                     active = panel,
-                    onOpen = { target -> panel = if (panel == target) null else target },
+                    onOpen = { target -> if (panel == target) panel = null else { panelLeft = target.left; panel = target } },
                     onKeyboard = { onInputMethod() },
                     onLog = { onSwitchLog(); closeScreen() },
                     onForceClose = onForceClose
@@ -211,7 +216,9 @@ fun GameMenuSubscreen(
             }
         }
         AnimatedVisibility(
-            modifier = Modifier.align(Alignment.Center),
+            modifier = Modifier
+                .align(if (panelLeft) Alignment.CenterStart else Alignment.CenterEnd)
+                .padding(horizontal = 10.dp),
             visible = visible && panel != null,
             enter = fadeIn(),
             exit = fadeOut()
@@ -219,7 +226,7 @@ fun GameMenuSubscreen(
             val current = panel ?: return@AnimatedVisibility
             Column(
                 modifier = Modifier
-                    .fillMaxWidth(0.74f)
+                    .fillMaxWidth(0.44f)
                     .fillMaxHeight(0.82f)
                     .afHudScreen(backing = 0.72f, glow = true)
                     .afTechMotion()
@@ -229,6 +236,17 @@ fun GameMenuSubscreen(
                         AfTechHeader(
                             code = "MOD-" + "%02d".format(current.ordinal + 1),
                             title = current.title,
+                            iconRes = when (current) {
+                                DockPanel.Controls -> R.drawable.af_sym_control
+                                DockPanel.Gestures -> R.drawable.ic_touch_app_filled
+                                DockPanel.Mouse -> R.drawable.ic_mouse_filled
+                                DockPanel.Gamepad -> R.drawable.ic_sports_esports_filled
+                                DockPanel.Gyro -> R.drawable.ic_mobile_rotate_filled
+                                DockPanel.Resolution -> R.drawable.af_sym_renderer
+                                DockPanel.Game -> R.drawable.af_sym_game
+                                DockPanel.Perf -> R.drawable.af_sym_hud
+                                DockPanel.Music -> R.drawable.af_sym_music
+                            },
                             onClose = { panel = null }
                         )
                         AfTechHint(dockHint(current))
@@ -249,14 +267,26 @@ fun GameMenuSubscreen(
                                     gamepadViewModel = gamepadViewModel
                                 )
                                 DockPanel.Gyro -> ControlGyroscope(modifier = Modifier.fillMaxSize())
-                                DockPanel.Resolution -> Column(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .verticalScroll(rememberScrollState())
-                                        .padding(8.dp)
-                                ) {
-                                    CustomResolutionContent(onValueCommitted = onRefreshWindowSize)
-                                }
+                                DockPanel.Resolution -> GameActionContent(
+                                    modifier = Modifier.fillMaxSize(),
+                                    part = 2,
+                                    onForceClose = onForceClose,
+                                    onSwitchLog = onSwitchLog,
+                                    enableTerracotta = enableTerracotta,
+                                    onOpenTerracottaMenu = onOpenTerracottaMenu,
+                                    onRefreshWindowSize = onRefreshWindowSize,
+                                    onShowToast = onShowToast
+                                )
+                                DockPanel.Perf -> GameActionContent(
+                                    modifier = Modifier.fillMaxSize(),
+                                    part = 1,
+                                    onForceClose = onForceClose,
+                                    onSwitchLog = onSwitchLog,
+                                    enableTerracotta = enableTerracotta,
+                                    onOpenTerracottaMenu = onOpenTerracottaMenu,
+                                    onRefreshWindowSize = onRefreshWindowSize,
+                                    onShowToast = onShowToast
+                                )
                                 DockPanel.Music -> Column(
                                     modifier = Modifier
                                         .fillMaxSize()
@@ -303,57 +333,71 @@ private fun AfGameDock(
     val right = listOf(
         DockEntry(R.drawable.af_sym_renderer, "Resolução", { onOpen(DockPanel.Resolution) }, active == DockPanel.Resolution),
         DockEntry(R.drawable.af_sym_game, "Menu flutuante", { onOpen(DockPanel.Game) }, active == DockPanel.Game),
-        DockEntry(R.drawable.af_sym_hud, "FPS e Memória", { onOpen(DockPanel.Game) }, false),
+        DockEntry(R.drawable.af_sym_hud, "FPS e Memória", { onOpen(DockPanel.Perf) }, active == DockPanel.Perf),
         DockEntry(R.drawable.ic_terminal_outlined, "Log", onLog, false),
-        DockEntry(R.drawable.af_sym_music, "Música", { onOpen(DockPanel.Music) }, active == DockPanel.Music)
     )
 
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
+        //metade da esquerda: controles
         Row(
             modifier = Modifier
-                .fillMaxWidth(0.84f)
-                .widthIn(max = 760.dp)
+                .align(Alignment.TopStart)
+                .fillMaxWidth(0.34f)
+                .widthIn(max = 330.dp)
                 .afHudFrame(backing = 0.62f)
-                .afTechMotion()
                 .afTechCorners(len = 14.dp, inset = 3.dp)
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                .padding(horizontal = 10.dp, vertical = 8.dp)
         ) {
             AfDockGrid(modifier = Modifier.weight(1f), entries = left)
+        }
+        //metade da direita: tela, desempenho e música
+        Row(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .fillMaxWidth(0.34f)
+                .widthIn(max = 330.dp)
+                .afHudFrame(backing = 0.62f)
+                .afTechCorners(len = 14.dp, inset = 3.dp)
+                .padding(horizontal = 10.dp, vertical = 8.dp)
+        ) {
+            AfDockGrid(modifier = Modifier.weight(1f), entries = right)
+        }
+        //centro: relógio e saída
+        Column(
+            modifier = Modifier.align(Alignment.TopCenter),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
             AfDockCenter(
                 modifier = Modifier.width(210.dp),
                 onGamepad = { onOpen(DockPanel.Gamepad) },
                 onSettings = { onOpen(DockPanel.Game) }
             )
-            AfDockGrid(modifier = Modifier.weight(1f), entries = right)
-        }
-        Text(
-            modifier = Modifier.padding(top = 4.dp),
-            text = "Toque num ícone para abrir. Toque de novo para fechar.",
-            style = MaterialTheme.typography.labelSmall,
-            color = Color.White.copy(alpha = 0.65f)
-        )
-        //Botão de forçar saída, colado embaixo do dock
-        Row(
-            modifier = Modifier
-                .offset(y = (-6).dp)
-                .clip(RoundedCornerShape(5.dp))
-                .background(Brush.horizontalGradient(listOf(Color(0xFFB3123F), Color(0xFFE6366B))))
-                .afClick(onForceClose)
-                .padding(horizontal = 26.dp, vertical = 9.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text("✕", color = Color.White, fontWeight = FontWeight.Bold)
             Text(
-                "FORÇAR SAÍDA",
-                color = Color.White,
-                fontStyle = FontStyle.Italic,
-                fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
-                letterSpacing = 1.sp
+                modifier = Modifier.padding(top = 4.dp),
+                text = "Toque num ícone para abrir. Toque de novo para fechar.",
+                style = MaterialTheme.typography.labelSmall,
+                color = Color.White.copy(alpha = 0.65f)
             )
+            Row(
+                modifier = Modifier
+                    .padding(top = 6.dp)
+                    .clip(RoundedCornerShape(5.dp))
+                    .background(Brush.horizontalGradient(listOf(Color(0xFFB3123F), Color(0xFFE6366B))))
+                    .afClick(onForceClose)
+                    .padding(horizontal = 26.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text("✕", color = Color.White, fontWeight = FontWeight.Bold)
+                Text(
+                    "FORÇAR SAÍDA",
+                    color = Color.White,
+                    fontStyle = FontStyle.Italic,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    letterSpacing = 1.sp
+                )
+            }
         }
     }
 }
@@ -494,6 +538,7 @@ private fun GameActionContent(
     onRefreshWindowSize: () -> Unit,
     onShowToast: (AndroidStringText, Int) -> Unit,
     modifier: Modifier = Modifier,
+    part: Int = 0,
     color: Color = cardColor(false),
     contentColor: Color = onCardColor(),
 ) {
@@ -505,27 +550,8 @@ private fun GameActionContent(
         contentPadding = PaddingValues(all = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        //强制关闭
-        item {
-            MenuTextButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.game_button_force_close),
-                onClick = onForceClose,
-                color = color,
-                contentColor = contentColor,
-            )
-        }
-        //日志输出
-        item {
-            MenuTextButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.game_menu_option_switch_log),
-                onClick = onSwitchLog,
-                color = color,
-                contentColor = contentColor,
-            )
-        }
-
+        //força saída e log ficam no dock, aqui só as opções do menu flutuante
+        if (part == 0) {
         //如果开启多人联机，则展示这个按钮
         if (enableTerracotta) {
             item {
@@ -586,6 +612,8 @@ private fun GameActionContent(
                 enabled = AllSettings.showMenuBall.state
             )
         }
+        }
+        if (part == 1) {
         //帧率显示
         item {
             MenuSwitchButton(
@@ -643,6 +671,8 @@ private fun GameActionContent(
             Spacer(modifier = Modifier.height(8.dp))
         }
 
+        }
+        if (part == 2) {
         // 分辨率规则与游戏窗口分辨率
         item {
             Column(
@@ -716,6 +746,7 @@ private fun GameActionContent(
                     }
                 }
             }
+        }
         }
     }
 }
@@ -795,19 +826,53 @@ private fun ControlOverview(
         contentPadding = PaddingValues(all = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        //切换输入法
+        //cartão do HUD em uso
         item {
-            MenuTextButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.game_menu_option_input_method),
-                onClick = {
-                    onInputMethod()
-                    closeScreen()
-                },
-                color = color,
-                contentColor = contentColor,
+            val layoutName = AllSettings.controlLayout.state.removeSuffix(".json").ifBlank { "Padrão" }
+            AfHudUseCard(
+                name = layoutName,
+                onSwap = { onReplacementControl(); closeScreen() },
+                onEdit = { onEditLayout(); closeScreen() }
             )
         }
+        item { AfSectionLabel("ATALHOS") }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                AfShortcutCard(
+                    modifier = Modifier.weight(1f),
+                    icon = R.drawable.ic_af_keyboard,
+                    title = "Teclado virtual",
+                    subtitle = "Abre o teclado do celular para digitar",
+                    onClick = { onInputMethod(); closeScreen() }
+                )
+                AfShortcutCard(
+                    modifier = Modifier.weight(1f),
+                    icon = R.drawable.af_sym_control,
+                    title = "Enviar tecla",
+                    subtitle = "Envia uma tecla do PC para o jogo",
+                    onClick = { onSendKeycode(); closeScreen() }
+                )
+            }
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                AfShortcutCard(
+                    modifier = Modifier.weight(1f),
+                    icon = R.drawable.af_sym_versions,
+                    title = "Mudar layout do HUD",
+                    subtitle = "Troca o HUD que está em uso",
+                    onClick = { onReplacementControl(); closeScreen() }
+                )
+                AfShortcutCard(
+                    modifier = Modifier.weight(1f),
+                    icon = R.drawable.af_sym_paint,
+                    title = "Editar HUD",
+                    subtitle = "Mova e configure os botões",
+                    onClick = { onEditLayout(); closeScreen() }
+                )
+            }
+        }
+        item { AfSectionLabel("AJUSTES") }
         //自动唤起输入法（SDL）
         item {
             MenuSwitchButton(
@@ -831,50 +896,6 @@ private fun ControlOverview(
                 contentColor = contentColor,
             )
         }
-
-        item {
-            Spacer(modifier = Modifier.height(8.dp))
-        }
-
-        //发送键值
-        item {
-            MenuTextButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.game_menu_option_send_keycode),
-                onClick = {
-                    onSendKeycode()
-                    closeScreen()
-                },
-                color = color,
-                contentColor = contentColor,
-            )
-        }
-        //更换控制布局
-        item {
-            MenuTextButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.game_menu_option_replacement_control),
-                onClick = {
-                    onReplacementControl()
-                    closeScreen()
-                },
-                color = color,
-                contentColor = contentColor,
-            )
-        }
-        //编辑布局
-        item {
-            MenuTextButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.control_manage_info_edit),
-                onClick = {
-                    onEditLayout()
-                    closeScreen()
-                },
-                color = color,
-                contentColor = contentColor,
-            )
-        }
         //控制布局不透明度
         item {
             MenuSliderLayout(
@@ -889,6 +910,89 @@ private fun ControlOverview(
                 contentColor = contentColor,
             )
         }
+    }
+}
+
+@Composable
+private fun AfSectionLabel(text: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = 6.dp, start = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(text, color = AfAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+        Box(Modifier.weight(1f).height(1.dp).background(Color.White.copy(alpha = 0.25f)))
+    }
+}
+
+@Composable
+private fun AfRoundIcon(icon: Int, size: Dp = 46.dp) {
+    Box(
+        modifier = Modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(Brush.linearGradient(listOf(AfAccent, AfAccent2))),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(painterResource(icon), null, tint = Color(0xFF0B2A52), modifier = Modifier.size(size * 0.5f))
+    }
+}
+
+@Composable
+private fun AfShortcutCard(modifier: Modifier, icon: Int, title: String, subtitle: String, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(22.dp)
+    Row(
+        modifier = modifier
+            .afLiquidPrism(shape)
+            .afClick(onClick)
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        AfRoundIcon(icon)
+        Column(Modifier.weight(1f)) {
+            Text(title, color = AfText, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 2)
+            Text(subtitle, color = AfDim, fontSize = 11.sp, maxLines = 2)
+        }
+        Text("›", color = AfAccent, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun AfHudUseCard(name: String, onSwap: () -> Unit, onEdit: () -> Unit) {
+    val shape = RoundedCornerShape(24.dp)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .afLiquidGlass(shape, 0.3f)
+            .border(1.2.dp, AfAccent, shape)
+            .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        AfRoundIcon(R.drawable.af_sym_control, size = 60.dp)
+        Column(Modifier.weight(1f)) {
+            Text("HUD EM USO", color = AfAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+            Text(name, color = AfText, fontSize = 24.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            AfPillButton("⇄  Trocar", onSwap)
+            AfPillButton("✎  Editar", onEdit)
+        }
+    }
+}
+
+@Composable
+private fun AfPillButton(text: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .clip(CircleShape)
+            .border(1.dp, Color.White.copy(alpha = 0.7f), CircleShape)
+            .afClick(onClick)
+            .padding(horizontal = 20.dp, vertical = 9.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(text, color = AfText, fontSize = 14.sp, fontWeight = FontWeight.Bold)
     }
 }
 

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -77,20 +78,26 @@ fun AfTopBar(
             Text(sectionTitle, color = AfText, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         }
         Spacer(Modifier.weight(1f))
-        Pill(onClick = { AfMusic.changeShow(ctx, !AfMusic.showWidget) }) {
-            AfIconCircle(R.drawable.af_sym_music, size = 40.dp, filled = AfMusic.showWidget)
-        }
         Pill(onClick = onFiles) {
             AfIconCircle(R.drawable.af_sym_folder, size = 40.dp, filled = true)
-            Spacer(Modifier.width(10.dp))
-            Text("Arquivos", color = AfText, fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         }
         Pill(onClick = onUser) {
-            AfIconCircle(R.drawable.af_sym_account, size = 40.dp)
-            Spacer(Modifier.width(10.dp))
+            val skin = account?.takeIf { it.hasSkinFile }?.getSkinFile()
+            if (skin != null) {
+                Box(
+                    Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).border(1.5.dp, AfAccent, RoundedCornerShape(10.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    HomeSkinHead(skin, Modifier.fillMaxSize().padding(2.dp))
+                }
+            } else {
+                AfIconCircle(R.drawable.af_sym_account, size = 40.dp)
+            }
+            Spacer(Modifier.width(8.dp))
             Text(
-                account?.username ?: "Adicionar Conta", color = AfText, fontSize = 21.sp,
-                fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis
+                account?.username ?: "Adicionar", color = AfText, fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.widthIn(max = 90.dp)
             )
         }
     }

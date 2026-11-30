@@ -290,13 +290,14 @@ internal fun AfPanel(
 /** Vidro líquido ciber: fundo escuro translúcido, reflexo claro no topo, borda neon em degradê e brilho de canto. */
 internal fun Modifier.afLiquidGlass(shape: androidx.compose.ui.graphics.Shape, depth: Float = 0.45f): Modifier = composed {
     val deep = Color(0xFF0B3A73)
+    val ac = AfAccent
     this@composed
         .clip(shape)
         .background(
             Brush.verticalGradient(
                 listOf(
                     Color.White.copy(alpha = 0.30f),
-                    Color.White.copy(alpha = 0.10f),
+                    ac.copy(alpha = 0.16f),
                     deep.copy(alpha = (depth * 0.7f).coerceIn(0.12f, 0.5f))
                 )
             ),
@@ -304,15 +305,56 @@ internal fun Modifier.afLiquidGlass(shape: androidx.compose.ui.graphics.Shape, d
         )
         .border(
             1.2.dp,
-            Brush.linearGradient(listOf(Color.White.copy(alpha = 0.85f), Color.White.copy(alpha = 0.25f), Color.White.copy(alpha = 0.55f))),
+            Brush.linearGradient(listOf(Color.White.copy(alpha = 0.85f), ac.copy(alpha = 0.55f), Color.White.copy(alpha = 0.5f))),
             shape
         )
         .drawBehind {
             val hh = size.height * 0.42f
+            // reflexo claro no topo
             drawRect(
                 Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.22f), Color.Transparent), startY = 0f, endY = hh),
                 size = Size(size.width, hh)
             )
+            // brilho da cor do tema subindo da base (estilo gota)
+            drawRect(
+                Brush.verticalGradient(listOf(Color.Transparent, ac.copy(alpha = 0.32f)), startY = size.height * 0.55f, endY = size.height),
+                topLeft = Offset(0f, size.height * 0.55f),
+                size = Size(size.width, size.height * 0.45f)
+            )
+        }
+}
+
+/** Vidro líquido, estilo "prisma": faixa de luz diagonal e borda interna iluminada na cor do tema. */
+internal fun Modifier.afLiquidPrism(shape: androidx.compose.ui.graphics.Shape): Modifier = composed {
+    val ac = AfAccent
+    val deep = Color(0xFF0B3A73)
+    this@composed
+        .clip(shape)
+        .background(
+            Brush.linearGradient(listOf(Color.White.copy(alpha = 0.24f), ac.copy(alpha = 0.14f), deep.copy(alpha = 0.26f))),
+            shape
+        )
+        .drawWithContent {
+            val o = shape.createOutline(size, layoutDirection, this)
+            clipPath(o.afPath()) {
+                // faixa de luz diagonal
+                val w = size.width
+                val h = size.height
+                val band = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(w * 0.15f, 0f); lineTo(w * 0.38f, 0f); lineTo(w * 0.18f, h); lineTo(0f, h); close()
+                }
+                drawPath(band, Color.White.copy(alpha = 0.12f))
+                val band2 = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(w * 0.44f, 0f); lineTo(w * 0.50f, 0f); lineTo(w * 0.30f, h); lineTo(w * 0.24f, h); close()
+                }
+                drawPath(band2, Color.White.copy(alpha = 0.07f))
+                // iluminação interna da borda na cor do tema
+                afOutline(o, Brush.verticalGradient(listOf(ac.copy(alpha = 0.55f), ac.copy(alpha = 0.18f), ac.copy(alpha = 0.55f))),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(7.dp.toPx()))
+            }
+            drawContent()
+            afOutline(o, Brush.linearGradient(listOf(Color.White.copy(alpha = 0.9f), ac, Color.White.copy(alpha = 0.6f))),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(1.4.dp.toPx()))
         }
 }
 
@@ -335,14 +377,14 @@ internal fun Modifier.afGlassSurface(shape: androidx.compose.ui.graphics.Shape, 
         else
             Brush.verticalGradient(
                 listOf(
-                    Color.Black.copy(alpha = (0.42f * k).coerceAtMost(0.80f)),
-                    Color.Black.copy(alpha = (0.34f * k).coerceAtMost(0.70f))
+                    Color.White.copy(alpha = 0.28f),
+                    Color(0xFF0B3A73).copy(alpha = (0.20f * k).coerceAtMost(0.45f))
                 )
             )
     }
     val borderBrush = remember(selected, border, accent, accent2) {
         if (selected) Brush.linearGradient(listOf(Color.White.copy(alpha = 0.7f), accent.copy(alpha = 1f)))
-        else Brush.linearGradient(listOf(accent.copy(alpha = 0.85f), accent2.copy(alpha = 0.50f), accent.copy(alpha = 0.85f)))
+        else Brush.linearGradient(listOf(Color.White.copy(alpha = 0.85f), Color.White.copy(alpha = 0.28f), Color.White.copy(alpha = 0.6f)))
     }
     val glintBrush = remember { Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.95f), Color.Transparent)) }
     val glowOn = AfThemeState.glowOn
@@ -466,7 +508,7 @@ internal fun Modifier.afGlow(shape: androidx.compose.ui.graphics.Shape, color: C
         clipPath(o.afPath()) {
             drawRect(
                 Brush.verticalGradient(
-                    listOf(Color.White.copy(alpha = 0.26f), Color.White.copy(alpha = 0.08f), Color(0xFF0B3A73).copy(alpha = 0.22f))
+                    listOf(Color.White.copy(alpha = 0.26f), color.copy(alpha = 0.14f), Color(0xFF0B3A73).copy(alpha = 0.22f))
                 )
             )
             val hh = size.height * 0.45f
@@ -564,7 +606,7 @@ private fun Modifier.afForgeFrame(backing: Float, glow: Boolean): Modifier = com
     val accent = AfAccent
     val accent2 = AfAccent2
     val shape = remember { AfHudFrameShape() }
-    val tint = Color.Black.copy(alpha = (0.30f + backing * 0.55f).coerceIn(0f, 0.92f))
+    val tint = Color(0xFF0B3A73).copy(alpha = (0.14f + backing * 0.3f).coerceIn(0f, 0.45f))
     this@composed
         // luz externa difusa neon
         .drawBehind {
