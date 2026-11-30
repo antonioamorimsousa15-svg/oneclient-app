@@ -62,7 +62,7 @@ fun AfDownloadOverlay() {
     val loader = remember { ImageLoader.Builder(context).components { add(GifDecoder.Factory()) }.build() }
     val request = remember {
         ImageRequest.Builder(context)
-            .data(R.raw.af_download_fx)
+            .data(R.raw.af_download_ring)
             .allowHardware(false)
             .crossfade(false)
             .build()
@@ -84,50 +84,41 @@ fun AfDownloadOverlay() {
         )
     ) {
         Box(Modifier.fillMaxSize().background(Color.Black)) {
+            val ac = AfAccent
+            // anel animado no centro
             AsyncImage(
                 model = request,
                 imageLoader = loader,
                 contentDescription = null,
-                contentScale = ContentScale.Crop,
+                contentScale = ContentScale.Fit,
                 modifier = Modifier
+                    .align(Alignment.Center)
                     .fillMaxSize()
                     .drawWithContent {
                         tick.intValue
                         drawContent()
                     }
             )
-            val ac = AfAccent
-            val shape = AfCutShape(10.dp)
-            Column(
-                modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .padding(12.dp)
-                    .width(170.dp)
-                    .fillMaxHeight(0.6f)
-                    .background(Color.Black.copy(alpha = 0.55f), shape)
-                    .border(1.dp, ac.copy(alpha = 0.6f), shape)
-                    .padding(8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Text("AF // DOWNLOAD", color = ac, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(tasks, key = { it.id }) { task ->
-                        val progress by task.progress.collectAsStateWithLifecycle()
-                        val message by task.message.collectAsStateWithLifecycle()
-                        val rate by task.rateBytesPerSec.collectAsStateWithLifecycle()
-                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            message?.let {
-                                AndroidStringText(text = it, style = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 10.sp))
-                            }
-                            if (progress < 0f) {
-                                LinearProgressIndicator(Modifier.fillMaxWidth(), color = ac, trackColor = Color.White.copy(alpha = 0.15f))
-                            } else {
-                                LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth(), color = ac, trackColor = Color.White.copy(alpha = 0.15f))
-                            }
-                            val pct = if (progress >= 0f) "${(progress * 100).toInt()}%" else ""
-                            val speed = rate?.let { "${formatFileSize(it)}/s" } ?: ""
-                            Text("$pct  $speed".trim(), color = AfDim, fontSize = 9.sp)
-                        }
+            // uma tarefa por vez, bem pequena, embaixo
+            val current = tasks.firstOrNull()
+            if (current != null) {
+                val progress by current.progress.collectAsStateWithLifecycle()
+                val message by current.message.collectAsStateWithLifecycle()
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 22.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                ) {
+                    message?.let {
+                        AndroidStringText(
+                            text = it,
+                            style = androidx.compose.ui.text.TextStyle(color = Color.White.copy(alpha = 0.85f), fontSize = 9.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        )
+                    }
+                    if (progress >= 0f) {
+                        Text("${(progress * 100).toInt()}%", color = ac, fontSize = 9.sp)
                     }
                 }
             }
@@ -140,7 +131,7 @@ fun AfDownloadOverlay() {
                     .align(Alignment.TopEnd)
                     .padding(12.dp)
                     .background(Color.Black.copy(alpha = 0.55f), AfCutShape(8.dp))
-                    .border(1.dp, ac.copy(alpha = 0.6f), AfCutShape(8.dp))
+                    .border(1.dp, Color.White.copy(alpha = 0.5f), AfCutShape(8.dp))
                     .clickable { hidden = true }
                     .padding(horizontal = 10.dp, vertical = 6.dp)
             )

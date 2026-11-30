@@ -68,7 +68,7 @@ internal val AfCondensed: FontFamily = FontFamily(android.graphics.Typeface.crea
 /** Raio em px: pílula/arredondado grande (estilo redondo) ou 5 dp (estilo retangular). */
 private fun afRadiusPx(w: Float, h: Float): Float {
     val d = android.content.res.Resources.getSystem().displayMetrics.density
-    val r = 10f * d
+    val r = 18f * d
     return r.coerceAtMost(minOf(w, h) / 2f)
 }
 
@@ -103,6 +103,8 @@ class AfThemeDef(
 /** Estado do tema (cores, vibração, contraste, opacidade), salvo no aparelho. */
 object AfThemeState {
     val themes = listOf(
+        // Céu de Vidro (padrão): azul-gelo e branco sobre vidro líquido.
+        AfThemeDef("ceu", "Céu de Vidro", R.drawable.af_bg, Color(0xFFBFE9FF), Color(0xFF7FC8FF), Color(0xFF0B3A73), Color(0xFFE6F6FF), Color(0xFFD6EAFA)),
         // Futuristic Frozen Glass UI: azul-marinho muito escuro, azul-gelo, ciano e turquesa.
         AfThemeDef("frozen", "Frozen Glass", R.drawable.af_bg, Color(0xFF5CE1FF), Color(0xFF2DF5C8), Color(0xFF020B1C), Color(0xFF8FE3F5), Color(0xFFA8C4D8)),
         // Tema principal Afleck Forja: preto profundo e grafite, neon laranja, cobre e rosa-salmão.
@@ -124,7 +126,7 @@ object AfThemeState {
         AfThemeDef("branca", "Aurora Pérola", R.drawable.af_bg, Color(0xFFFFFFFF), Color(0xFFBFC8D2), Color(0xFF0B0B0D), Color(0xFFE6ECF2), Color(0xFFB4B9C2))
     )
 
-    var themeId by mutableStateOf("frozen")
+    var themeId by mutableStateOf("ceu")
         private set
     var vibrance by mutableIntStateOf(0)
         private set
@@ -287,40 +289,32 @@ internal fun AfPanel(
 
 /** Vidro líquido ciber: fundo escuro translúcido, reflexo claro no topo, borda neon em degradê e brilho de canto. */
 internal fun Modifier.afLiquidGlass(shape: androidx.compose.ui.graphics.Shape, depth: Float = 0.45f): Modifier = composed {
-    val ac = AfAccent
-    val ac2 = AfAccent2
+    val deep = Color(0xFF0B3A73)
     this@composed
         .clip(shape)
         .background(
             Brush.verticalGradient(
                 listOf(
+                    Color.White.copy(alpha = 0.30f),
                     Color.White.copy(alpha = 0.10f),
-                    ac.copy(alpha = 0.06f),
-                    Color.Black.copy(alpha = depth)
+                    deep.copy(alpha = (depth * 0.7f).coerceIn(0.12f, 0.5f))
                 )
             ),
             shape
         )
         .border(
-            1.dp,
-            Brush.linearGradient(listOf(Color.White.copy(alpha = 0.38f), ac.copy(alpha = 0.55f), ac2.copy(alpha = 0.10f))),
+            1.2.dp,
+            Brush.linearGradient(listOf(Color.White.copy(alpha = 0.85f), Color.White.copy(alpha = 0.25f), Color.White.copy(alpha = 0.55f))),
             shape
         )
         .drawBehind {
-            val h = size.height * 0.5f
+            val hh = size.height * 0.42f
             drawRect(
-                Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.07f), Color.Transparent), startY = 0f, endY = h),
-                size = Size(size.width, h)
+                Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.22f), Color.Transparent), startY = 0f, endY = hh),
+                size = Size(size.width, hh)
             )
-            val t = 12.dp.toPx()
-            val sw = 2.dp.toPx()
-            drawLine(ac, Offset(0f, sw / 2), Offset(t, sw / 2), sw)
-            drawLine(ac, Offset(sw / 2, 0f), Offset(sw / 2, t), sw)
-            drawLine(ac2, Offset(size.width - t, size.height - sw / 2), Offset(size.width, size.height - sw / 2), sw)
-            drawLine(ac2, Offset(size.width - sw / 2, size.height - t), Offset(size.width - sw / 2, size.height), sw)
         }
 }
-
 
 /** Vidro: fundo translúcido, brilho nas bordas e um reflexo fino no topo. */
 internal fun Modifier.afGlassSurface(shape: androidx.compose.ui.graphics.Shape, selected: Boolean = false): Modifier = composed {
@@ -467,8 +461,21 @@ private fun androidx.compose.ui.graphics.Outline.afPath(): androidx.compose.ui.g
  */
 internal fun Modifier.afGlow(shape: androidx.compose.ui.graphics.Shape, color: Color, strength: Float = 1f): Modifier =
     this.drawWithContent {
-        drawContent()
         val o = shape.createOutline(size, layoutDirection, this)
+        // vidro líquido: reflexo claro no topo e corpo azulado translúcido (atrás do conteúdo)
+        clipPath(o.afPath()) {
+            drawRect(
+                Brush.verticalGradient(
+                    listOf(Color.White.copy(alpha = 0.26f), Color.White.copy(alpha = 0.08f), Color(0xFF0B3A73).copy(alpha = 0.22f))
+                )
+            )
+            val hh = size.height * 0.45f
+            drawRect(
+                Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.16f), Color.Transparent), startY = 0f, endY = hh),
+                size = Size(size.width, hh)
+            )
+        }
+        drawContent()
         val sel = strength >= 1.2f
         val tint = lerp(Color.White, color, if (sel) 0.85f else 0.35f)
         val w = size.width
@@ -542,7 +549,7 @@ internal fun Modifier.afScanLine(): Modifier = this.drawBehind {
 
 
 /** Cor firme (mas na cor do tema) para janelas por cima de outras telas. */
-internal val AfDialogColor: Color get() = androidx.compose.ui.graphics.lerp(Color(0xFF01040C), AfAccent, 0.16f)
+internal val AfDialogColor: Color get() = androidx.compose.ui.graphics.lerp(Color(0xFF123F82), AfAccent, 0.12f)
 
 internal fun Modifier.afDialogBacking(shape: androidx.compose.ui.graphics.Shape): Modifier =
     this.clip(shape).background(AfDialogColor, shape).border(1.5.dp, AfAccent, shape)

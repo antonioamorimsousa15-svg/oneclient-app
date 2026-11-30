@@ -344,19 +344,11 @@ fun SettingsCardColumn(
         LocalContentColor provides onCardColor()
     ) {
         val ac = com.shoyoomc.aflecklauncher.ui.screens.main.AfAccent
-        val modShape = AfCutShape(14.dp)
+        val modShape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp)
         Column(
             modifier = modifier
                 .afLiquidGlass(modShape)
-                .drawBehind {
-                    val w = 3.dp.toPx()
-                    drawRect(ac, topLeft = androidx.compose.ui.geometry.Offset(0f, 14.dp.toPx()), size = androidx.compose.ui.geometry.Size(w, size.height - 28.dp.toPx()))
-                    val t = 14.dp.toPx()
-                    val sw = 2.dp.toPx()
-                    drawLine(ac, androidx.compose.ui.geometry.Offset(size.width - t, size.height - sw / 2), androidx.compose.ui.geometry.Offset(size.width, size.height - sw / 2), sw)
-                    drawLine(ac, androidx.compose.ui.geometry.Offset(size.width - sw / 2, size.height - t), androidx.compose.ui.geometry.Offset(size.width - sw / 2, size.height), sw)
-                }
-                .padding(start = 3.dp),
+                ,
             verticalArrangement = Arrangement.spacedBy(0.dp),
             content = content
         )

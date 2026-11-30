@@ -193,7 +193,7 @@ fun MainScreen(
         AfScanClock()
         // Se o usuário escolheu um plano de fundo em Ajustes > Launcher, ele aparece (imagem ou vídeo).
         val useSystemBg = isBackgroundValid && bgSlot.uri == null
-        Box(Modifier.fillMaxSize().then(if (useSystemBg) Modifier else Modifier.background(Color.Black))) {
+        Box(Modifier.fillMaxSize().then(if (useSystemBg) Modifier else Modifier.background(Color(0xFF1F5BA6)))) {
         if (!useSystemBg) {
             if (bgSlot.uri == null) AfAuroraBackground(Modifier.fillMaxSize())
             else AfSlotImage(bgSlot, null, Modifier.fillMaxSize())
@@ -276,7 +276,7 @@ fun MainScreen(
                         if (inLauncherScreen) Modifier
                         else Modifier
                             .padding(end = 8.dp, bottom = 8.dp)
-                            .afLiquidGlass(androidx.compose.foundation.shape.RoundedCornerShape(16.dp), 0.55f)
+                            .afLiquidGlass(androidx.compose.foundation.shape.RoundedCornerShape(28.dp), 0.55f)
                     )
                     .graphicsLayer { alpha = sectionAlpha.value }
             ) {
