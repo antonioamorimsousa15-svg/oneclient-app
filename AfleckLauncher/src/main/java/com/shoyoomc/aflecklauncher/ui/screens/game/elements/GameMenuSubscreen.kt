@@ -1554,6 +1554,7 @@ private fun dockHint(panel: DockPanel): String = when (panel) {
     DockPanel.Gamepad -> "Configura o controle (gamepad) conectado: botões e analógicos."
     DockPanel.Gyro -> "Mire mexendo o celular. Ligue o giroscópio e ajuste a sensibilidade."
     DockPanel.Resolution -> "Resolução menor dá mais FPS; maior deixa a imagem mais nítida. Aqui você também ajusta a barra de itens."
-    DockPanel.Game -> "Ações do jogo: forçar saída, abrir o log, multiplayer e atualizar a tela."
+    DockPanel.Game -> "Menu flutuante: mostrar a bolinha, ajustar a opacidade e abrir o multiplayer."
+    DockPanel.Perf -> "Mostre o FPS, o uso de memória e de processador enquanto joga."
     DockPanel.Music -> "Controle a música enquanto joga: tocar, pausar e trocar de faixa."
 }
