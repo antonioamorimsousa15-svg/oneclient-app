@@ -1,5 +1,6 @@
 package com.shoyoomc.aflecklauncher.ui.screens.main
 
+import androidx.compose.ui.graphics.drawscope.translate
 import android.content.Context
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawBehind
@@ -317,7 +318,7 @@ internal fun Modifier.afLiquidGlass(shape: androidx.compose.ui.graphics.Shape, d
         .drawBehind {
             val ins = 3.dp.toPx()
             val inner = shape.createOutline(Size(size.width - 2 * ins, size.height - 2 * ins), layoutDirection, this)
-            androidx.compose.ui.graphics.drawscope.translate(ins, ins) {
+            translate(ins, ins) {
                 afOutline(inner, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.45f), ac.copy(alpha = 0.25f), Color.White.copy(alpha = 0.3f))),
                     style = androidx.compose.ui.graphics.drawscope.Stroke(0.9.dp.toPx()))
             }
