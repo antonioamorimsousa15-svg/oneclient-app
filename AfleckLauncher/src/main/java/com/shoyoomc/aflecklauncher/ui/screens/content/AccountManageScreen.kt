@@ -43,6 +43,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
@@ -746,32 +747,22 @@ private fun AccountsLayout(
         }
     }
     Spacer(Modifier.height(8.dp))
-    BackgroundCard(
-        modifier = Modifier.fillMaxWidth().weight(1f),
-        shape = MaterialTheme.shapes.extraLarge
-    ) {
+    Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
         if (accounts.isNotEmpty()) {
-            val scrollState = rememberLazyListState()
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .nonInteractiveScrollbar(
-                        state = scrollState.scrollIndicatorState!!,
-                        orientation = Orientation.Vertical,
-                    )
-                    .clip(MaterialTheme.shapes.extraLarge),
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                state = scrollState,
+            androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+                columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive(170.dp),
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(2.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                items(accounts, key = { it.uniqueUUID }) { account ->
-                    AccountItem(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 6.dp),
-                        currentAccount = currentAccount,
+                gridItems(accounts, key = { it.uniqueUUID }) { account ->
+                    com.shoyoomc.aflecklauncher.ui.screens.main.AfAccountCard(
+                        modifier = Modifier.fillMaxWidth(),
                         account = account,
-                        onSelected = { AccountsManager.setCurrentAccount(it) },
-                        openChangeSkinDialog = {
+                        selected = currentAccount?.uniqueUUID == account.uniqueUUID,
+                        onSelect = { AccountsManager.setCurrentAccount(account) },
+                        onWardrobe = {
                             if (!account.isAuthServerAccount()) {
                                 actions.onIntent(
                                     AccountManageIntent.UpdateAccountSkinOp(
@@ -780,33 +771,21 @@ private fun AccountsLayout(
                                 )
                             }
                         },
-                        onRefreshClick = {
+                        onRefresh = { actions.onIntent(AccountManageIntent.RefreshAccount(account)) },
+                        onCopy = { copyText(COPY_LABEL_ACCOUNT_UUID, account.profileId, context, true) },
+                        onDelete = {
                             actions.onIntent(
-                                AccountManageIntent.RefreshAccount(
-                                    account
-                                )
-                            )
-                        },
-                        onCopyUUID = {
-                            copyText(COPY_LABEL_ACCOUNT_UUID, account.profileId, context, true)
-                        },
-                        onDeleteClick = {
-                            actions.onIntent(
-                                AccountManageIntent.UpdateAccountOp(
-                                    AccountOperation.Delete(account)
-                                )
+                                AccountManageIntent.UpdateAccountOp(AccountOperation.Delete(account))
                             )
                         }
                     )
                 }
             }
         } else {
-            Box(modifier = Modifier.fillMaxSize()) {
-                ScalingLabel(
-                    modifier = Modifier.align(Alignment.Center),
-                    text = stringResource(R.string.account_no_account)
-                )
-            }
+            ScalingLabel(
+                modifier = Modifier.align(Alignment.Center),
+                text = stringResource(R.string.account_no_account)
+            )
         }
     }
     }
