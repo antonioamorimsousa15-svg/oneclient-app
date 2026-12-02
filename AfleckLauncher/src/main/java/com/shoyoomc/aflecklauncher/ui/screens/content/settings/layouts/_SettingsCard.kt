@@ -188,31 +188,21 @@ private fun SettingsGroupRow(
     enabled: Boolean,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val first = position == CardPosition.Top || position == CardPosition.TopStart ||
-            position == CardPosition.TopEnd || position == CardPosition.Single
+    val ac = com.shoyoomc.aflecklauncher.ui.screens.main.AfAccent
+    // Bloco próprio Afleck: cada ajuste é um painel separado, com faixa de luz na esquerda (sem lista contínua).
     Column(
         modifier = modifier
-            .heightIn(min = 55.dp)
+            .padding(vertical = 3.dp)
+            .afLiquidGlass(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+            .drawBehind {
+                drawRect(ac, topLeft = androidx.compose.ui.geometry.Offset(0f, 0f),
+                    size = androidx.compose.ui.geometry.Size(5.dp.toPx(), size.height))
+            }
+            .heightIn(min = 60.dp)
             .alpha(if (enabled) 1f else 0.5f)
             .then(if (onClick != null) Modifier.clickable(enabled = enabled, onClick = onClick) else Modifier)
+            .padding(start = 8.dp)
     ) {
-        if (!first) {
-            androidx.compose.foundation.layout.Box(
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .background(
-                        androidx.compose.ui.graphics.Brush.horizontalGradient(
-                            listOf(
-                                com.shoyoomc.aflecklauncher.ui.screens.main.AfAccent.copy(alpha = 0.6f),
-                                AfBorder.copy(alpha = 0.25f),
-                                androidx.compose.ui.graphics.Color.Transparent
-                            )
-                        )
-                    )
-            )
-        }
         content()
     }
 }
@@ -346,10 +336,8 @@ fun SettingsCardColumn(
         val ac = com.shoyoomc.aflecklauncher.ui.screens.main.AfAccent
         val modShape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp)
         Column(
-            modifier = modifier
-                .afLiquidGlass(modShape)
-                ,
-            verticalArrangement = Arrangement.spacedBy(0.dp),
+            modifier = modifier,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
             content = content
         )
     }
