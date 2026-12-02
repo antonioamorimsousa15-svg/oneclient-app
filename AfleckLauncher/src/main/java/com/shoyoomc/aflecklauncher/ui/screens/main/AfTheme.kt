@@ -104,6 +104,8 @@ class AfThemeDef(
 /** Estado do tema (cores, vibração, contraste, opacidade), salvo no aparelho. */
 object AfThemeState {
     val themes = listOf(
+        // Neve (padrão): vidro gelado, branco e azul-gelo, com flocos caindo.
+        AfThemeDef("neve", "Neve", R.drawable.af_bg, Color(0xFFEAF7FF), Color(0xFFA6DBFF), Color(0xFF2A5E96), Color(0xFFFFFFFF), Color(0xFFE3F0FB)),
         // Âmbar de Vidro (padrão): vidro esfumaçado com luz laranja/dourada, como o molde do usuário.
         AfThemeDef("ambar", "Âmbar de Vidro", R.drawable.af_bg, Color(0xFFFF8A2B), Color(0xFFFFD36B), Color(0xFF4A3A2C), Color(0xFFFFB347), Color(0xFFF3E2C7)),
         // Céu de Vidro (padrão): azul-gelo e branco sobre vidro líquido.
@@ -129,7 +131,7 @@ object AfThemeState {
         AfThemeDef("branca", "Aurora Pérola", R.drawable.af_bg, Color(0xFFFFFFFF), Color(0xFFBFC8D2), Color(0xFF0B0B0D), Color(0xFFE6ECF2), Color(0xFFB4B9C2))
     )
 
-    var themeId by mutableStateOf("ambar")
+    var themeId by mutableStateOf("neve")
         private set
     var vibrance by mutableIntStateOf(0)
         private set
@@ -180,9 +182,9 @@ object AfThemeState {
                 .putBoolean("theme.glowOn", true).putInt("theme.glowLevel", 4).putInt("theme.glowStrength", 55)
                 .putBoolean("theme.animate", true).putBoolean("style.round", true).apply()
         }
-        if (p.getInt("theme.rev", 0) < 7) {
-            themeId = "ambar"
-            p.edit().putString("theme.id", "ambar").putInt("theme.rev", 7).apply()
+        if (p.getInt("theme.rev", 0) < 8) {
+            themeId = "neve"
+            p.edit().putString("theme.id", "neve").putInt("theme.rev", 8).apply()
         }
         vibrance = p.getInt("theme.vibrance", 0)
         contrast = p.getInt("theme.contrast", 0)
@@ -295,27 +297,33 @@ internal fun AfPanel(
 
 
 /** Vidro líquido ciber: fundo escuro translúcido, reflexo claro no topo, borda neon em degradê e brilho de canto. */
-internal fun Modifier.afLiquidGlass(shape: androidx.compose.ui.graphics.Shape, depth: Float = 0.45f): Modifier = composed {
-    val deep = AfThemeState.base
+internal fun Modifier.afLiquidGlass(shapeIn: androidx.compose.ui.graphics.Shape, depth: Float = 0.45f): Modifier = composed {
+    val shape: androidx.compose.ui.graphics.Shape = AfCutShape(12.dp)
+    val snow = AfThemeState.themeId == "neve"
+    val deep = lerp(AfThemeState.base, Color.Black, if (snow) 0.05f else 0.45f)
     val ac = AfAccent
     this@composed
         .clip(shape)
         .background(
             Brush.verticalGradient(
                 listOf(
-                    Color.White.copy(alpha = 0.30f),
-                    ac.copy(alpha = 0.16f),
-                    deep.copy(alpha = (depth * 0.7f).coerceIn(0.12f, 0.5f))
+                    Color.White.copy(alpha = if (snow) 0.34f else 0.10f),
+                    ac.copy(alpha = if (snow) 0.16f else 0.10f),
+                    deep.copy(alpha = if (snow) (depth * 0.6f + 0.10f).coerceIn(0.2f, 0.5f) else (depth * 0.9f + 0.25f).coerceIn(0.35f, 0.80f))
                 )
             ),
             shape
         )
         .border(
             1.2.dp,
-            Brush.linearGradient(listOf(Color.White.copy(alpha = 0.85f), ac.copy(alpha = 0.55f), Color.White.copy(alpha = 0.5f))),
+            Brush.linearGradient(listOf(ac.copy(alpha = 0.95f), ac.copy(alpha = 0.30f), ac.copy(alpha = 0.70f))),
             shape
         )
         .drawBehind {
+            // barras de luz nos cantos (assinatura Afleck)
+            val bar = 3.dp.toPx(); val len = 34.dp.toPx(); val cut = 12.dp.toPx()
+            drawRect(ac, topLeft = Offset(cut + 4.dp.toPx(), 0f), size = Size(len, bar))
+            drawRect(ac, topLeft = Offset(size.width - cut - 4.dp.toPx() - len, size.height - bar), size = Size(len, bar))
             val ins = 3.dp.toPx()
             val inner = shape.createOutline(Size(size.width - 2 * ins, size.height - 2 * ins), layoutDirection, this)
             translate(ins, ins) {
@@ -325,7 +333,7 @@ internal fun Modifier.afLiquidGlass(shape: androidx.compose.ui.graphics.Shape, d
             val hh = size.height * 0.42f
             // reflexo claro no topo
             drawRect(
-                Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.22f), Color.Transparent), startY = 0f, endY = hh),
+                Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.07f), Color.Transparent), startY = 0f, endY = hh),
                 size = Size(size.width, hh)
             )
             // brilho da cor do tema subindo da base (estilo gota)
@@ -338,13 +346,14 @@ internal fun Modifier.afLiquidGlass(shape: androidx.compose.ui.graphics.Shape, d
 }
 
 /** Vidro líquido, estilo "prisma": faixa de luz diagonal e borda interna iluminada na cor do tema. */
-internal fun Modifier.afLiquidPrism(shape: androidx.compose.ui.graphics.Shape): Modifier = composed {
+internal fun Modifier.afLiquidPrism(shapeIn: androidx.compose.ui.graphics.Shape): Modifier = composed {
+    val shape: androidx.compose.ui.graphics.Shape = AfCutShape(12.dp)
     val ac = AfAccent
-    val deep = AfThemeState.base
+    val deep = lerp(AfThemeState.base, Color.Black, 0.45f)
     this@composed
         .clip(shape)
         .background(
-            Brush.linearGradient(listOf(Color.White.copy(alpha = 0.24f), ac.copy(alpha = 0.14f), deep.copy(alpha = 0.26f))),
+            Brush.linearGradient(listOf(Color.White.copy(alpha = 0.10f), ac.copy(alpha = 0.20f), deep.copy(alpha = 0.60f))),
             shape
         )
         .drawWithContent {

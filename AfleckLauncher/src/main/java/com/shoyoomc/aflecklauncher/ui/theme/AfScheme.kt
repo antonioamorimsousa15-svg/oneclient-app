@@ -63,9 +63,7 @@ fun afColorScheme(): ColorScheme {
 private fun afCorner(r: androidx.compose.ui.unit.Dp) = androidx.compose.foundation.shape.RoundedCornerShape(r)
 
 fun afShapes(): Shapes {
-    val r = if (com.shoyoomc.aflecklauncher.ui.screens.main.AfThemeState.roundStyle) 22.dp else 5.dp
-    return Shapes(
-        extraSmall = afCorner(r), small = afCorner(r), medium = afCorner(r),
-        large = afCorner(r), extraLarge = afCorner(r)
-    )
+    val r = if (com.shoyoomc.aflecklauncher.ui.screens.main.AfThemeState.roundStyle) 12.dp else 5.dp
+    val c = androidx.compose.foundation.shape.CutCornerShape(r)
+    return Shapes(extraSmall = c, small = c, medium = c, large = c, extraLarge = c)
 }

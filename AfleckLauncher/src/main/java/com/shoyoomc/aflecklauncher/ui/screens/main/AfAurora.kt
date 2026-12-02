@@ -16,7 +16,7 @@ fun AfAuroraBackground(
     animated: Boolean = false
 ) {
     androidx.compose.foundation.Image(
-        painter = androidx.compose.ui.res.painterResource(com.shoyoomc.aflecklauncher.R.drawable.af_bg_gears),
+        painter = androidx.compose.ui.res.painterResource(com.shoyoomc.aflecklauncher.R.drawable.af_bg_storm),
         contentDescription = null,
         contentScale = androidx.compose.ui.layout.ContentScale.Crop,
         modifier = modifier
