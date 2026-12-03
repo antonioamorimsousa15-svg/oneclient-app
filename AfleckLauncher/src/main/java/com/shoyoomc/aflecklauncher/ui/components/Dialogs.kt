@@ -23,6 +23,13 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.draw.alpha as afDlgAlpha
+import androidx.compose.ui.draw.clip as afDlgClip
+import androidx.compose.foundation.layout.heightIn as afDlgHeightIn
+import androidx.compose.foundation.layout.padding as afDlgPadding
+import androidx.compose.foundation.background as afDlgBg
+import androidx.compose.foundation.border as afDlgBorder
+import androidx.compose.foundation.clickable as afDlgClickable
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -143,12 +150,12 @@ fun SimpleAlertDialog(
             }
         },
         confirmButton = {
-            Button(onClick = onConfirm) {
+            AfDlgButton(true, onClick = onConfirm) {
                 MarqueeText(text = confirmText)
             }
         },
         dismissButton = {
-            FilledTonalButton(onClick = onDismiss) {
+            AfDlgButton(false, onClick = onDismiss) {
                 MarqueeText(text = dismissText)
             }
         }
@@ -206,7 +213,7 @@ fun SimpleAlertDialog(
             }
         },
         confirmButton = {
-            Button(onClick = onDismiss) {
+            AfDlgButton(true, onClick = onDismiss) {
                 MarqueeText(text = confirmText)
             }
         }
@@ -256,12 +263,12 @@ fun SimpleAlertDialog(
             }
         },
         confirmButton = {
-            Button(onClick = onConfirm) {
+            AfDlgButton(true, onClick = onConfirm) {
                 MarqueeText(text = confirmText)
             }
         },
         dismissButton = {
-            FilledTonalButton(onClick = onCancel) {
+            AfDlgButton(false, onClick = onCancel) {
                 MarqueeText(text = dismissText)
             }
         }
@@ -315,7 +322,7 @@ fun SimpleAlertDialog(
             }
         },
         confirmButton = {
-            Button(onClick = onDismiss) {
+            AfDlgButton(true, onClick = onDismiss) {
                 MarqueeText(text = confirmText)
             }
         }
@@ -384,13 +391,13 @@ fun SimpleEditDialog(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
-                        FilledTonalButton(
+                        AfDlgButton(false, 
                             modifier = Modifier.weight(1f),
                             onClick = onCancel
                         ) {
                             MarqueeText(text = stringResource(R.string.generic_cancel))
                         }
-                        Button(
+                        AfDlgButton(true, 
                             modifier = Modifier.weight(1f),
                             onClick = onConfirm
                         ) {
@@ -459,7 +466,7 @@ fun SimpleEditDialog(
                         extraContent = extraContent
                     ).invoke(this)
 
-                    Button(
+                    AfDlgButton(true, 
                         modifier = Modifier.fillMaxWidth(),
                         onClick = onConfirm
                     ) {
@@ -669,7 +676,7 @@ fun <T> SimpleListDialog(
                     Spacer(modifier = Modifier.size(4.dp))
 
                     if (showConfirm) {
-                        Button(
+                        AfDlgButton(true, 
                             modifier = Modifier.fillMaxWidth(),
                             onClick = {
                                 if (selectedItem != null) {
@@ -750,6 +757,40 @@ fun ProgressDialog(
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 Spacer(modifier = Modifier.height(8.dp))
             }
+        }
+    }
+}
+
+/** Botão de diálogo Afleck: confirmar = pílula com degradê; cancelar = pílula só com contorno. */
+@androidx.compose.runtime.Composable
+private fun AfDlgButton(
+    primary: Boolean,
+    onClick: () -> Unit,
+    modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier,
+    enabled: Boolean = true,
+    content: @androidx.compose.runtime.Composable androidx.compose.foundation.layout.RowScope.() -> Unit
+) {
+    val ac = com.shoyoomc.aflecklauncher.ui.screens.main.AfAccent
+    val ac2 = com.shoyoomc.aflecklauncher.ui.screens.main.AfAccent2
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(50)
+    val textColor = if (primary) androidx.compose.ui.graphics.Color(0xFF1A0E08)
+        else com.shoyoomc.aflecklauncher.ui.screens.main.AfText
+    var m = modifier
+        .afDlgAlpha(if (enabled) 1f else 0.45f)
+        .afDlgHeightIn(min = 46.dp)
+        .afDlgClip(shape)
+    m = if (primary) m.afDlgBg(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(ac2, ac)), shape)
+        else m.afDlgBorder(1.2.dp, ac, shape)
+    m = m.afDlgClickable(enabled = enabled, onClick = onClick).afDlgPadding(horizontal = 20.dp, vertical = 8.dp)
+    androidx.compose.foundation.layout.Box(modifier = m, contentAlignment = androidx.compose.ui.Alignment.Center) {
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.material3.LocalContentColor provides textColor
+        ) {
+            androidx.compose.foundation.layout.Row(
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+                content = content
+            )
         }
     }
 }

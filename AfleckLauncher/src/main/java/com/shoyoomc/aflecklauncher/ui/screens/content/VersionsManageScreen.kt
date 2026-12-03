@@ -576,11 +576,15 @@ private fun VersionsLayout(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         state = listState,
                     ) {
-                        items(versions, key = { it.toString() }) { version ->
+                        items(versions.chunked(2), key = { it.first().toString() }) { pair ->
+                          Row(
+                            modifier = Modifier.fillMaxWidth().animateItem(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                          ) {
+                           pair.forEach { version ->
+                            Box(Modifier.weight(1f)) {
                             VersionItemLayout(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .animateItem(),
+                                modifier = Modifier.fillMaxWidth(),
                                 version = version,
                                 selected = version == currentVersion,
                                 submitError = submitError,
@@ -600,6 +604,10 @@ private fun VersionsLayout(
                                 onDeleteClick = { versionsOperation = VersionsOperation.Delete(version) },
                                 onPinned = onVersionPinned
                             )
+                            }
+                           }
+                           if (pair.size == 1) Spacer(Modifier.weight(1f))
+                          }
                         }
                     }
                 } else {

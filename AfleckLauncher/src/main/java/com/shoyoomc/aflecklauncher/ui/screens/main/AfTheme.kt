@@ -305,7 +305,7 @@ internal fun Modifier.afForja(shape: androidx.compose.ui.graphics.Shape, strong:
     val k = if (strong) 1.4f else 1f
     this@composed
         .clip(shape)
-        .background(Color(0xFF0A0606).copy(alpha = 0.92f), shape)
+        .background(Color(0xFF0A0606).copy(alpha = if (strong) 0.10f else 0.05f), shape)
         .drawWithContent {
             drawContent()
             val o = shape.createOutline(size, layoutDirection, this)
@@ -426,8 +426,8 @@ internal fun Modifier.afGlassSurface(shape: androidx.compose.ui.graphics.Shape, 
         else
             Brush.verticalGradient(
                 listOf(
-                    if (forja) Color(0xFF0A0606).copy(alpha = 0.92f) else Color.White.copy(alpha = 0.28f),
-                    if (forja) Color(0xFF0A0606).copy(alpha = 0.92f) else Color(0xFF0B3A73).copy(alpha = (0.20f * k).coerceAtMost(0.45f))
+                    if (forja) Color(0xFF0A0606).copy(alpha = 0.06f) else Color.White.copy(alpha = 0.28f),
+                    if (forja) Color(0xFF0A0606).copy(alpha = 0.06f) else Color(0xFF0B3A73).copy(alpha = (0.20f * k).coerceAtMost(0.45f))
                 )
             )
     }
@@ -555,7 +555,7 @@ internal fun Modifier.afGlow(shape: androidx.compose.ui.graphics.Shape, color: C
         val o = shape.createOutline(size, layoutDirection, this)
         if (AfThemeState.themeId == "afleck") {
             clipPath(o.afPath()) {
-                drawRect(Color(0xFF0A0606).copy(alpha = 0.92f))
+                drawRect(Color(0xFF0A0606).copy(alpha = 0.06f))
                 if (strength >= 1.2f) drawRect(color.copy(alpha = 0.22f))
             }
             drawContent()

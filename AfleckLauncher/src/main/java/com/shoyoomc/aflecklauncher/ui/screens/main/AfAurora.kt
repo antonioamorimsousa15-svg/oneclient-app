@@ -26,7 +26,7 @@ fun AfAuroraBackground(
         )
         if (AfThemeState.themeId == "afleck") {
             androidx.compose.foundation.layout.Box(
-                Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.68f))
+                Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.0f))
             )
         }
     }

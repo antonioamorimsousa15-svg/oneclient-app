@@ -80,6 +80,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -741,25 +742,34 @@ fun VersionItemLayout(
             onSelected()
         }
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(shape = afShape)
-                .padding(all = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(all = 12.dp)
         ) {
-            com.shoyoomc.aflecklauncher.ui.components.AfRadioButton(
-                selected = selected,
-                onClick = {
-                    if (selected) return@AfRadioButton
-                    onSelected()
+            // Cartão de versão Afleck: ícone grande + nome em cima, ações em baixo.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CommonVersionInfoLayout(
+                    modifier = Modifier.weight(1f),
+                    version = version,
+                    iconSize = 48.dp
+                )
+                if (selected) {
+                    Text(
+                        "ATIVA", color = AfText, fontSize = 9.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier
+                            .clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(AfAccent.copy(alpha = 0.85f))
+                            .padding(horizontal = 8.dp, vertical = 2.dp)
+                    )
                 }
-            )
-            CommonVersionInfoLayout(
-                modifier = Modifier.weight(1f),
-                version = version
-            )
-
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
             IconButton(
                 onClick = {
                     val currentValue = version.pinnedState
@@ -906,6 +916,7 @@ fun VersionItemLayout(
                         }
                     )
                 }
+            }
             }
         }
     }
