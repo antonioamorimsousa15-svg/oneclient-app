@@ -132,7 +132,7 @@ private fun AfHomeContent(
                 Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("Bem-vindo de volta,", color = AfText, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                     Text(
-                        "Minecraft Java", color = AfText, fontSize = 44.sp, fontWeight = FontWeight.Bold,
+                        account?.username?.takeIf { it.isNotBlank() } ?: "Minecraft Java", color = AfText, fontSize = 44.sp, fontWeight = FontWeight.Bold,
                         maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                     Text("Sua nova jornada começa aqui!", color = AfText, fontSize = 18.sp)

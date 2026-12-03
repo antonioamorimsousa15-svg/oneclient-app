@@ -75,17 +75,18 @@ private fun afRadiusPx(w: Float, h: Float): Float {
 
 /** Contorno com cantos conforme o estilo escolhido (usado também para brilhos e molduras). */
 internal fun afChamferPath(w: Float, h: Float, c0: Float): androidx.compose.ui.graphics.Path {
-    val c = minOf(c0, minOf(w, h) * 0.3f)
+    val r = afRadiusPx(w, h)
     return androidx.compose.ui.graphics.Path().apply {
-        moveTo(c, 0f); lineTo(w - c, 0f); lineTo(w, c); lineTo(w, h - c)
-        lineTo(w - c, h); lineTo(c, h); lineTo(0f, h - c); lineTo(0f, c); close()
+        addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, 0f, w, h, androidx.compose.ui.geometry.CornerRadius(r, r)))
     }
 }
 
 /** Forma de botões, abas e ícones: pílula no estilo redondo, retângulo de 5 dp no outro. */
 class AfHexShape(private val chamfer: Dp = 0.dp) : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline =
-        Outline.Generic(afChamferPath(size.width, size.height, 9f * density.density))
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val r = afRadiusPx(size.width, size.height)
+        return Outline.Rounded(androidx.compose.ui.geometry.RoundRect(0f, 0f, size.width, size.height, androidx.compose.ui.geometry.CornerRadius(r, r)))
+    }
 }
 
 /** Definição de um tema aurora. */
@@ -130,7 +131,7 @@ object AfThemeState {
         AfThemeDef("branca", "Aurora Pérola", R.drawable.af_bg, Color(0xFFFFFFFF), Color(0xFFBFC8D2), Color(0xFF0B0B0D), Color(0xFFE6ECF2), Color(0xFFB4B9C2))
     )
 
-    var themeId by mutableStateOf("neve")
+    var themeId by mutableStateOf("afleck")
         private set
     var vibrance by mutableIntStateOf(0)
         private set
@@ -181,9 +182,11 @@ object AfThemeState {
                 .putBoolean("theme.glowOn", true).putInt("theme.glowLevel", 4).putInt("theme.glowStrength", 55)
                 .putBoolean("theme.animate", true).putBoolean("style.round", true).apply()
         }
-        if (p.getInt("theme.rev", 0) < 8) {
-            themeId = "neve"
-            p.edit().putString("theme.id", "neve").putInt("theme.rev", 8).apply()
+        if (p.getInt("theme.rev", 0) < 9) {
+            themeId = "afleck"
+            p.edit().putString("theme.id", "afleck").putInt("theme.rev", 9)
+                .putBoolean("theme.glowOn", true).putInt("theme.glowLevel", 4).putInt("theme.glowStrength", 70)
+                .putInt("theme.neonThickness", 4).apply()
         }
         vibrance = p.getInt("theme.vibrance", 0)
         contrast = p.getInt("theme.contrast", 0)
@@ -295,33 +298,111 @@ internal fun AfPanel(
 }
 
 
-/** Painel sólido Afleck: cor chapada, borda nítida fina, cantos cortados e barras de luz nos cantos. */
-internal fun Modifier.afLiquidGlass(shapeIn: androidx.compose.ui.graphics.Shape, depth: Float = 0.45f): Modifier = composed {
-    val shape: androidx.compose.ui.graphics.Shape = AfCutShape(12.dp)
+/** Cartão Forja: preto profundo com brilho neon laranja→vermelho nas bordas (por dentro). */
+internal fun Modifier.afForja(shape: androidx.compose.ui.graphics.Shape, strong: Boolean = false): Modifier = composed {
     val ac = AfAccent
-    val fill = lerp(AfThemeState.base, Color.Black, 0.32f).copy(alpha = 0.94f)
+    val ac2 = AfAccent2
+    val k = if (strong) 1.4f else 1f
     this@composed
         .clip(shape)
-        .background(fill, shape)
-        .border(1.dp, ac.copy(alpha = 0.60f), shape)
-        .drawBehind {
-            val bar = 3.dp.toPx(); val len = 30.dp.toPx(); val cut = 12.dp.toPx()
-            drawRect(ac, topLeft = Offset(cut + 4.dp.toPx(), 0f), size = Size(len, bar))
-            drawRect(ac, topLeft = Offset(size.width - cut - 4.dp.toPx() - len, size.height - bar), size = Size(len, bar))
+        .background(Color(0xFF0A0606).copy(alpha = 0.92f), shape)
+        .drawWithContent {
+            drawContent()
+            val o = shape.createOutline(size, layoutDirection, this)
+            for (i in 4 downTo 1) {
+                afOutline(
+                    o,
+                    Brush.verticalGradient(listOf(ac.copy(alpha = (0.07f * k * (5 - i)).coerceAtMost(0.6f)), ac2.copy(alpha = (0.07f * k * (5 - i)).coerceAtMost(0.6f)))),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke((i * 2.4f).dp.toPx())
+                )
+            }
+            afOutline(o, Brush.verticalGradient(listOf(ac, ac2)), style = androidx.compose.ui.graphics.drawscope.Stroke(1.3.dp.toPx()))
         }
 }
 
-/** Painel sólido em destaque: fundo na cor do tema e faixa de luz vertical na esquerda. */
-internal fun Modifier.afLiquidPrism(shapeIn: androidx.compose.ui.graphics.Shape): Modifier = composed {
+/** Vidro líquido ciber: fundo escuro translúcido, reflexo claro no topo, borda neon em degradê e brilho de canto. */
+internal fun Modifier.afLiquidGlass(shapeIn: androidx.compose.ui.graphics.Shape, depth: Float = 0.45f): Modifier = composed {
     val shape: androidx.compose.ui.graphics.Shape = AfCutShape(12.dp)
+    if (AfThemeState.themeId == "afleck") return@composed this@composed.afForja(shape)
+    val snow = AfThemeState.themeId == "neve"
+    val deep = lerp(AfThemeState.base, Color.Black, if (snow) 0.05f else 0.45f)
     val ac = AfAccent
-    val fill = lerp(AfThemeState.base, ac, 0.22f).copy(alpha = 0.96f)
     this@composed
         .clip(shape)
-        .background(fill, shape)
-        .border(1.dp, ac.copy(alpha = 0.85f), shape)
+        .background(
+            Brush.verticalGradient(
+                listOf(
+                    Color.White.copy(alpha = if (snow) 0.34f else 0.10f),
+                    ac.copy(alpha = if (snow) 0.16f else 0.10f),
+                    deep.copy(alpha = if (snow) (depth * 0.6f + 0.10f).coerceIn(0.2f, 0.5f) else (depth * 0.9f + 0.25f).coerceIn(0.35f, 0.80f))
+                )
+            ),
+            shape
+        )
+        .border(
+            1.2.dp,
+            Brush.linearGradient(listOf(ac.copy(alpha = 0.95f), ac.copy(alpha = 0.30f), ac.copy(alpha = 0.70f))),
+            shape
+        )
         .drawBehind {
-            drawRect(ac, topLeft = Offset(0f, 0f), size = Size(4.dp.toPx(), size.height))
+            // barras de luz nos cantos (assinatura Afleck)
+            val bar = 3.dp.toPx(); val len = 34.dp.toPx(); val cut = 12.dp.toPx()
+            drawRect(ac, topLeft = Offset(cut + 4.dp.toPx(), 0f), size = Size(len, bar))
+            drawRect(ac, topLeft = Offset(size.width - cut - 4.dp.toPx() - len, size.height - bar), size = Size(len, bar))
+            val ins = 3.dp.toPx()
+            val inner = shape.createOutline(Size(size.width - 2 * ins, size.height - 2 * ins), layoutDirection, this)
+            translate(ins, ins) {
+                afOutline(inner, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.45f), ac.copy(alpha = 0.25f), Color.White.copy(alpha = 0.3f))),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(0.9.dp.toPx()))
+            }
+            val hh = size.height * 0.42f
+            // reflexo claro no topo
+            drawRect(
+                Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.07f), Color.Transparent), startY = 0f, endY = hh),
+                size = Size(size.width, hh)
+            )
+            // brilho da cor do tema subindo da base (estilo gota)
+            drawRect(
+                Brush.verticalGradient(listOf(Color.Transparent, ac.copy(alpha = 0.32f)), startY = size.height * 0.55f, endY = size.height),
+                topLeft = Offset(0f, size.height * 0.55f),
+                size = Size(size.width, size.height * 0.45f)
+            )
+        }
+}
+
+/** Vidro líquido, estilo "prisma": faixa de luz diagonal e borda interna iluminada na cor do tema. */
+internal fun Modifier.afLiquidPrism(shapeIn: androidx.compose.ui.graphics.Shape): Modifier = composed {
+    val shape: androidx.compose.ui.graphics.Shape = AfCutShape(12.dp)
+    if (AfThemeState.themeId == "afleck") return@composed this@composed.afForja(shape, strong = true)
+    val ac = AfAccent
+    val deep = lerp(AfThemeState.base, Color.Black, 0.45f)
+    this@composed
+        .clip(shape)
+        .background(
+            Brush.linearGradient(listOf(Color.White.copy(alpha = 0.10f), ac.copy(alpha = 0.20f), deep.copy(alpha = 0.60f))),
+            shape
+        )
+        .drawWithContent {
+            val o = shape.createOutline(size, layoutDirection, this)
+            clipPath(o.afPath()) {
+                // faixa de luz diagonal
+                val w = size.width
+                val h = size.height
+                val band = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(w * 0.15f, 0f); lineTo(w * 0.38f, 0f); lineTo(w * 0.18f, h); lineTo(0f, h); close()
+                }
+                drawPath(band, Color.White.copy(alpha = 0.12f))
+                val band2 = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(w * 0.44f, 0f); lineTo(w * 0.50f, 0f); lineTo(w * 0.30f, h); lineTo(w * 0.24f, h); close()
+                }
+                drawPath(band2, Color.White.copy(alpha = 0.07f))
+                // iluminação interna da borda na cor do tema
+                afOutline(o, Brush.verticalGradient(listOf(ac.copy(alpha = 0.55f), ac.copy(alpha = 0.18f), ac.copy(alpha = 0.55f))),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(7.dp.toPx()))
+            }
+            drawContent()
+            afOutline(o, Brush.linearGradient(listOf(Color.White.copy(alpha = 0.9f), ac, Color.White.copy(alpha = 0.6f))),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(1.4.dp.toPx()))
         }
 }
 
@@ -338,20 +419,21 @@ internal fun Modifier.afGlassSurface(shape: androidx.compose.ui.graphics.Shape, 
     val accent2 = AfAccent2
     val base = AfThemeState.base
     val border = AfBorder
-    val fill = remember(selected, k, accent, accent2) {
+    val forja = AfThemeState.themeId == "afleck"
+    val fill = remember(selected, k, accent, accent2, forja) {
         if (selected)
             Brush.horizontalGradient(listOf(accent.copy(alpha = 0.95f), accent2.copy(alpha = 0.95f)))
         else
             Brush.verticalGradient(
                 listOf(
-                    lerp(base, Color.Black, 0.30f).copy(alpha = 0.92f),
-                    lerp(base, Color.Black, 0.40f).copy(alpha = 0.92f)
+                    if (forja) Color(0xFF0A0606).copy(alpha = 0.92f) else Color.White.copy(alpha = 0.28f),
+                    if (forja) Color(0xFF0A0606).copy(alpha = 0.92f) else Color(0xFF0B3A73).copy(alpha = (0.20f * k).coerceAtMost(0.45f))
                 )
             )
     }
-    val borderBrush = remember(selected, border, accent, accent2) {
+    val borderBrush = remember(selected, border, accent, accent2, forja) {
         if (selected) Brush.linearGradient(listOf(Color.White.copy(alpha = 0.7f), accent.copy(alpha = 1f)))
-        else Brush.linearGradient(listOf(accent.copy(alpha = 0.55f), accent.copy(alpha = 0.55f)))
+        else if (forja) Brush.linearGradient(listOf(accent, accent2)) else Brush.linearGradient(listOf(Color.White.copy(alpha = 0.85f), Color.White.copy(alpha = 0.28f), Color.White.copy(alpha = 0.6f)))
     }
     val glintBrush = remember { Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.95f), Color.Transparent)) }
     val glowOn = AfThemeState.glowOn
@@ -471,8 +553,28 @@ private fun androidx.compose.ui.graphics.Outline.afPath(): androidx.compose.ui.g
 internal fun Modifier.afGlow(shape: androidx.compose.ui.graphics.Shape, color: Color, strength: Float = 1f): Modifier =
     this.drawWithContent {
         val o = shape.createOutline(size, layoutDirection, this)
+        if (AfThemeState.themeId == "afleck") {
+            clipPath(o.afPath()) {
+                drawRect(Color(0xFF0A0606).copy(alpha = 0.92f))
+                if (strength >= 1.2f) drawRect(color.copy(alpha = 0.22f))
+            }
+            drawContent()
+            afOutline(o, Brush.verticalGradient(listOf(color.copy(alpha = 0.95f), color.copy(alpha = 0.45f))),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(1.1.dp.toPx()))
+            return@drawWithContent
+        }
+        // vidro líquido: reflexo claro no topo e corpo azulado translúcido (atrás do conteúdo)
         clipPath(o.afPath()) {
-            drawRect(lerp(AfThemeState.base, Color.Black, 0.32f).copy(alpha = 0.92f))
+            drawRect(
+                Brush.verticalGradient(
+                    listOf(Color.White.copy(alpha = 0.26f), color.copy(alpha = 0.14f), Color(0xFF0B3A73).copy(alpha = 0.22f))
+                )
+            )
+            val hh = size.height * 0.45f
+            drawRect(
+                Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.16f), Color.Transparent), startY = 0f, endY = hh),
+                size = Size(size.width, hh)
+            )
         }
         drawContent()
         val sel = strength >= 1.2f
@@ -486,7 +588,7 @@ internal fun Modifier.afGlow(shape: androidx.compose.ui.graphics.Shape, color: C
         // borda fina: clara em cima, mais suave embaixo
         afOutline(
             o,
-            Brush.verticalGradient(listOf(tint.copy(alpha = 0.6f), tint.copy(alpha = 0.6f))),
+            Brush.verticalGradient(listOf(tint.copy(alpha = 0.85f), tint.copy(alpha = 0.28f), tint.copy(alpha = 0.5f))),
             style = androidx.compose.ui.graphics.drawscope.Stroke(thin)
         )
     }
@@ -494,7 +596,7 @@ internal fun Modifier.afGlow(shape: androidx.compose.ui.graphics.Shape, color: C
 /** Moldura arredondada (estilo HUD Afleck). Mantém o nome AfCutShape para valer em todas as telas. */
 class AfCutShape(private val cut: Dp = 14.dp) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline =
-        Outline.Generic(afChamferPath(size.width, size.height, with(density) { cut.toPx() }))
+        Outline.Generic(afChamferPath(size.width, size.height, with(density) { (cut * 0.8f).coerceAtMost(12.dp).toPx() }))
 }
 
 /** Vidro grande (cartões e painéis): degradê escuro na diagonal, luz nas bordas, borda branca fina. */
