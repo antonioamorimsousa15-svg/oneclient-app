@@ -27,6 +27,7 @@ import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -55,12 +56,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.shoyoomc.aflecklauncher.ui.screens.main.afGlow
 import com.shoyoomc.aflecklauncher.ui.screens.main.AfAccent
 import com.shoyoomc.aflecklauncher.ui.screens.main.AfBorder
+import com.shoyoomc.aflecklauncher.ui.screens.main.afHudCard
 import com.shoyoomc.aflecklauncher.ui.screens.main.AfNavy
 import com.shoyoomc.aflecklauncher.ui.screens.main.AfText
 import com.shoyoomc.aflecklauncher.ui.screens.main.AfDim
@@ -728,13 +731,12 @@ fun VersionItemLayout(
     LaunchedEffect(Unit) {
         scale.animateTo(targetValue = 1f, animationSpec = getAnimateTween())
     }
-    val afShape = AfCutShape(12.dp)
+    val afShape = com.shoyoomc.aflecklauncher.ui.screens.main.AfHudShape
     Surface(
         modifier = modifier
             .graphicsLayer(scaleY = scale.value, scaleX = scale.value)
-            .afGlowPath(afShape, selected),
-        color = if (selected) AfAccent.copy(alpha = 0.12f)
-                else AfNavy.copy(alpha = 0.35f),
+            .afHudCard(selected),
+        color = Color.Transparent,
         contentColor = AfText,
         shape = afShape,
         onClick = {
@@ -742,32 +744,16 @@ fun VersionItemLayout(
             onSelected()
         }
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(shape = afShape)
-                .padding(all = 12.dp)
+                .padding(start = 36.dp, top = 14.dp, end = 14.dp, bottom = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Cartão de versão Afleck: ícone grande + nome em cima, ações em baixo.
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                CommonVersionInfoLayout(
-                    modifier = Modifier.weight(1f),
-                    version = version,
-                    iconSize = 48.dp
-                )
-                if (selected) {
-                    Text(
-                        "ATIVA", color = AfText, fontSize = 9.sp, fontWeight = FontWeight.Bold,
-                        modifier = Modifier
-                            .clip(androidx.compose.foundation.shape.CircleShape)
-                            .background(AfAccent.copy(alpha = 0.85f))
-                            .padding(horizontal = 8.dp, vertical = 2.dp)
-                    )
-                }
-            }
+            AfVersionHead(Modifier.weight(1f), version, selected)
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
             IconButton(
@@ -920,6 +906,78 @@ fun VersionItemLayout(
             }
         }
     }
+}
+
+/** Cabeçalho do cartão de versão Afleck: ícone grande com moldura + linha MC // loader + nome + chips. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun AfVersionHead(modifier: Modifier, version: Version, selected: Boolean) {
+    val isValid = remember(version) { version.isValid() }
+    val name = remember(version) { version.getVersionName() }
+    val info = remember(version) { version.getVersionInfo() }
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(84.dp)
+                .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                .background(Color.Black.copy(alpha = 0.35f))
+                .border(2.dp, AfAccent, androidx.compose.foundation.shape.RoundedCornerShape(16.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            VersionIconImage(modifier = Modifier.fillMaxSize().padding(12.dp), version = version)
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            val loaderLabel = info?.loaderInfos?.firstOrNull()?.loader?.displayName ?: "Vanilla"
+            Text(
+                if (info != null) "MC ${info.minecraftVersion} // ${loaderLabel.uppercase()}" else "VERSÃO INVÁLIDA",
+                color = AfDim, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, maxLines = 1
+            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    name, color = AfText, fontSize = 18.sp, fontWeight = FontWeight.Bold,
+                    maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                if (selected) {
+                    Text(
+                        "EM USO", color = AfNavy, fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier
+                            .clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(AfAccent)
+                            .padding(horizontal = 10.dp, vertical = 3.dp)
+                    )
+                }
+            }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                if (!isValid || info == null) {
+                    AfVersionChip("INVÁLIDA", Color(0xFFFF6B6B))
+                } else {
+                    AfVersionChip("MC ${info.minecraftVersion}", AfDim)
+                    info.loaderInfos.forEach { li ->
+                        AfVersionChip("${li.loader.displayName} ${li.version}".uppercase(), AfAccent)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AfVersionChip(text: String, color: Color) {
+    Text(
+        text, color = color, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+        modifier = Modifier
+            .border(1.dp, color.copy(alpha = 0.7f), androidx.compose.foundation.shape.CircleShape)
+            .background(color.copy(alpha = 0.10f), androidx.compose.foundation.shape.CircleShape)
+            .padding(horizontal = 10.dp, vertical = 3.dp)
+    )
 }
 
 @Composable

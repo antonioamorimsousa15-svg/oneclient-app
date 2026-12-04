@@ -576,7 +576,7 @@ private fun VersionsLayout(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         state = listState,
                     ) {
-                        items(versions.chunked(2), key = { it.first().toString() }) { pair ->
+                        items(versions.chunked(1), key = { it.first().toString() }) { pair ->
                           Row(
                             modifier = Modifier.fillMaxWidth().animateItem(),
                             horizontalArrangement = Arrangement.spacedBy(12.dp)

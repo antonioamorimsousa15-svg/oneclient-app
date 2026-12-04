@@ -36,6 +36,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -880,8 +881,8 @@ private fun AfWallpaperAnimDialog(
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth(0.94f)
-                .fillMaxHeight(0.92f)
+                .fillMaxWidth(0.62f)
+                .fillMaxHeight(0.9f)
                 .afHud(shape)
                 .clip(shape)
                 .background(com.shoyoomc.aflecklauncher.ui.screens.main.AfNavy.copy(alpha = 0.92f))
@@ -889,19 +890,34 @@ private fun AfWallpaperAnimDialog(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("Wallpapers e Animações do Launcher", style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        "Wallpaper, brilho e animações de transição",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                Icon(
+                    painter = painterResource(R.drawable.ic_image_filled),
+                    contentDescription = null,
+                    tint = com.shoyoomc.aflecklauncher.ui.screens.main.AfText,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    "Wallpaper principal e outros",
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = com.shoyoomc.aflecklauncher.ui.screens.main.AfText
+                )
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .border(1.dp, com.shoyoomc.aflecklauncher.ui.screens.main.AfBorder, androidx.compose.foundation.shape.CircleShape)
+                        .clip(androidx.compose.foundation.shape.CircleShape)
+                        .clickable { onClose() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_close),
+                        contentDescription = null,
+                        tint = com.shoyoomc.aflecklauncher.ui.screens.main.AfText,
+                        modifier = Modifier.size(16.dp)
                     )
                 }
-                com.shoyoomc.aflecklauncher.ui.screens.main.AfOutlineButton(
-                    text = "Fechar",
-                    modifier = Modifier.width(120.dp),
-                    onClick = onClose
-                )
             }
             Column(
                 modifier = Modifier

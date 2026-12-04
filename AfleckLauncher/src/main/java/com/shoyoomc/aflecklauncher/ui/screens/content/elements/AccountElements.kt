@@ -18,6 +18,8 @@
 
 package com.shoyoomc.aflecklauncher.ui.screens.content.elements
 
+import com.shoyoomc.aflecklauncher.ui.screens.main.afHudCard
+
 import com.shoyoomc.aflecklauncher.ui.screens.main.afHud
 import com.shoyoomc.aflecklauncher.ui.screens.main.afDialogBacking
 import com.shoyoomc.aflecklauncher.ui.screens.main.AfButton
@@ -483,119 +485,169 @@ fun LoginMenuDialog(
         onDismissRequest = onDismissRequest,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        BoxWithConstraints(
+        Box(
             modifier = Modifier
                 .padding(all = 16.dp)
                 .heightIn(max = rememberDialogMaxHeight())
-                .fillMaxHeight()
-                .fillMaxWidth(0.6f),
-            contentAlignment = Alignment.Center
+                .fillMaxWidth(0.78f)
+                .afHudCard(false, rail = false)
+                .background(androidx.compose.ui.graphics.Color(0xCC070B14))
         ) {
-            Surface(
-                modifier = Modifier
-                    .padding(all = 6.dp)
-                    .fillMaxWidth()
-                    .heightIn(max = (maxHeight - 12.dp).coerceAtMost(rememberDialogMaxHeight())),
-                shape = MaterialTheme.shapes.extraLarge,
-                color = cardColor(false),
-                contentColor = onCardColor(),
-                shadowElevation = 0.dp,
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .weight(1f, fill = false)
-                            .fillMaxWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .verticalScroll(rememberScrollState())
-                                .padding(vertical = 12.dp)
-                                .padding(start = 12.dp, end = 6.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            //微软登录
-                            LoginItem(
-                                modifier = Modifier.fillMaxWidth(),
-                                title = stringResource(R.string.account_type_microsoft),
-                                onClick = {
-                                    onMicrosoftLogin()
-                                    onDismissRequest()
-                                }
-                            )
-                            //离线登录
-                            LoginItem(
-                                modifier = Modifier.fillMaxWidth(),
-                                title = stringResource(R.string.account_type_local),
-                                onClick = {
-                                    onLocalLogin()
-                                    onDismissRequest()
-                                }
-                            )
-                        }
-
-                        LazyColumn(
-                            modifier = Modifier.weight(1f),
-                            contentPadding = PaddingValues(
-                                start = 6.dp,
-                                top = 12.dp,
-                                end = 12.dp,
-                                bottom = 12.dp
-                            ),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            item {
-                                //添加认证服务器
-                                InfoLayoutTextItem(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    title = stringResource(R.string.account_add_new_server_button),
-                                    showArrow = true,
-                                    onClick = {
-                                        onAddAuthServer()
-                                        onDismissRequest()
-                                    }
-                                )
-                            }
-
-                            items(authServers) { server ->
-                                LoginItem(
-                                    title = server.serverName,
-                                    icon = {
-                                        IconButton(
-                                            modifier = Modifier.size(22.dp),
-                                            onClick = {
-                                                onDeleteAuthServer(server)
-                                            }
-                                        ) {
-                                            Icon(
-                                                painter = painterResource(R.drawable.ic_delete_outlined),
-                                                contentDescription = stringResource(R.string.generic_delete)
-                                            )
-                                        }
-                                    },
-                                    onClick = {
-                                        onAuthServerLogin(server)
-                                        onDismissRequest()
-                                    }
-                                )
-                            }
-                        }
+            Column(modifier = Modifier.fillMaxWidth().padding(18.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    com.shoyoomc.aflecklauncher.ui.screens.main.AfIconCircle(R.drawable.ic_add, size = 44.dp)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            "ADICIONAR CONTA", color = AfText,
+                            fontSize = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                            letterSpacing = 1.sp
+                        )
+                        Text(
+                            "ACESSO // ESCOLHA COMO ENTRAR", color = AfAccent,
+                            fontSize = 10.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                            letterSpacing = 1.sp
+                        )
                     }
-
-                    Button(
+                    Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp)
-                            .padding(bottom = 8.dp),
-                        onClick = onDismissRequest
+                            .size(38.dp)
+                            .border(1.dp, AfBorder, androidx.compose.foundation.shape.CircleShape)
+                            .clip(androidx.compose.foundation.shape.CircleShape)
+                            .clickable { onDismissRequest() },
+                        contentAlignment = Alignment.Center
                     ) {
-                        Text(stringResource(R.string.generic_close))
+                        Icon(
+                            painter = painterResource(R.drawable.ic_close),
+                            contentDescription = stringResource(R.string.generic_close),
+                            tint = AfText, modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+                Spacer(Modifier.height(14.dp))
+                androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+                    columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(2),
+                    modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    item {
+                        AfLoginCard(
+                            title = stringResource(R.string.account_type_microsoft),
+                            subtitle = "Conta original do Minecraft",
+                            accent = androidx.compose.ui.graphics.Color(0xFF4FC3F7),
+                            leading = { AfMsLogo() },
+                            onClick = { onMicrosoftLogin(); onDismissRequest() }
+                        )
+                    }
+                    item {
+                        AfLoginCard(
+                            title = stringResource(R.string.account_type_local),
+                            subtitle = "Jogar sem fazer login",
+                            accent = androidx.compose.ui.graphics.Color(0xFFFFB74D),
+                            leading = { AfLoginGlyph(R.drawable.ic_person_outlined, androidx.compose.ui.graphics.Color(0xFFFFB74D)) },
+                            onClick = { onLocalLogin(); onDismissRequest() }
+                        )
+                    }
+                    items(authServers.size) { i ->
+                        val server = authServers[i]
+                        AfLoginCard(
+                            title = server.serverName,
+                            subtitle = "Servidor de login próprio",
+                            accent = androidx.compose.ui.graphics.Color(0xFFB388FF),
+                            leading = { AfLoginGlyph(R.drawable.ic_public, androidx.compose.ui.graphics.Color(0xFFB388FF)) },
+                            trailingIcon = R.drawable.ic_delete_outlined,
+                            onTrailing = { onDeleteAuthServer(server) },
+                            onClick = { onAuthServerLogin(server); onDismissRequest() }
+                        )
+                    }
+                    item {
+                        AfLoginCard(
+                            title = stringResource(R.string.account_add_new_server_button),
+                            subtitle = "Adicione um servidor de login próprio",
+                            accent = AfAccent,
+                            leading = { AfLoginGlyph(R.drawable.ic_dns_outlined, AfAccent) },
+                            trailingIcon = R.drawable.ic_add,
+                            onClick = { onAddAuthServer(); onDismissRequest() }
+                        )
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun AfLoginGlyph(icon: Int, tint: androidx.compose.ui.graphics.Color) {
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .border(1.5.dp, tint, androidx.compose.foundation.shape.CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(painter = painterResource(icon), contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+    }
+}
+
+@Composable
+private fun AfMsLogo() {
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .border(1.5.dp, androidx.compose.ui.graphics.Color(0xFF4FC3F7), androidx.compose.foundation.shape.CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                Box(Modifier.size(9.dp).background(androidx.compose.ui.graphics.Color(0xFFF25022)))
+                Box(Modifier.size(9.dp).background(androidx.compose.ui.graphics.Color(0xFF7FBA00)))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                Box(Modifier.size(9.dp).background(androidx.compose.ui.graphics.Color(0xFF00A4EF)))
+                Box(Modifier.size(9.dp).background(androidx.compose.ui.graphics.Color(0xFFFFB900)))
+            }
+        }
+    }
+}
+
+@Composable
+private fun AfLoginCard(
+    title: String,
+    subtitle: String,
+    accent: androidx.compose.ui.graphics.Color,
+    leading: @Composable () -> Unit,
+    trailingIcon: Int = R.drawable.ic_login,
+    onTrailing: (() -> Unit)? = null,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .afHudCard(false, rail = false)
+            .clickable { onClick() }
+            .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        leading()
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                title, color = AfText, fontSize = 15.sp, maxLines = 1,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+            )
+            Text(subtitle, color = AfDim, fontSize = 11.sp, maxLines = 2)
+        }
+        Spacer(Modifier.width(8.dp))
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .background(accent.copy(alpha = 0.22f), androidx.compose.foundation.shape.CircleShape)
+                .clip(androidx.compose.foundation.shape.CircleShape)
+                .then(if (onTrailing != null) Modifier.clickable { onTrailing() } else Modifier),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(painter = painterResource(trailingIcon), contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
         }
     }
 }

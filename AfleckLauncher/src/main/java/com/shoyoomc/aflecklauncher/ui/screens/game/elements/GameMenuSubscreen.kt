@@ -217,7 +217,7 @@ fun GameMenuSubscreen(
         }
         AnimatedVisibility(
             modifier = Modifier
-                .align(if (panelLeft) Alignment.CenterStart else Alignment.CenterEnd)
+                .align(Alignment.Center)
                 .padding(horizontal = 10.dp),
             visible = visible && panel != null,
             enter = fadeIn(),
@@ -226,8 +226,8 @@ fun GameMenuSubscreen(
             val current = panel ?: return@AnimatedVisibility
             Column(
                 modifier = Modifier
-                    .fillMaxWidth(0.44f)
-                    .fillMaxHeight(0.82f)
+                    .fillMaxWidth(0.62f)
+                    .fillMaxHeight(0.84f)
                     .afHudScreen(backing = 0.72f, glow = true)
                     .afTechMotion()
                     .afTechCorners(len = 18.dp, inset = 4.dp)

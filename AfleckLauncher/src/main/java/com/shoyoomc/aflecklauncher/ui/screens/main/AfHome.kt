@@ -269,8 +269,8 @@ private fun AfHomeContent(
             }
         }
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            HomeShortcutCard(Modifier.weight(1f), R.drawable.ic_styler, "Texturas", "Mude o visual do jogo com texturas novas.", "Ver texturas ›", onOpenVersions)
-            HomeShortcutCard(Modifier.weight(1f), R.drawable.ic_lightbulb, "Shaders", "Deixe seu mundo mais bonito com shaders.", "Explorar ›", onOpenVersions)
+            HomeShortcutCard(Modifier.weight(1f), R.drawable.ic_styler, "Resource Pack", "Mude o visual do jogo com texturas novas.", "Ver texturas ›", onOpenVersions)
+            HomeShortcutCard(Modifier.weight(1f), R.drawable.ic_extension_outlined, "Mods", "Turbine suas versões com mods novos.", "Ver mods ›", onOpenVersions)
         }
         }
             // Imagem 9:16 (plano de fundo)
@@ -287,66 +287,6 @@ private fun AfHomeContent(
                     modifier = Modifier.align(Alignment.BottomStart).padding(10.dp).clip(RoundedCornerShape(10.dp))
                         .background(Color.White.copy(alpha = 0.18f)).padding(horizontal = 10.dp, vertical = 4.dp)
                 )
-            }
-        }
-        // ---------- Linha de baixo: Texturas, Shaders, Configurações Rápidas ----------
-        Row(Modifier.fillMaxWidth().height(231.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            AfPanel(Modifier.weight(1.0f).fillMaxHeight()) {
-                Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(painterResource(R.drawable.ic_star_filled), null, tint = AfAccent, modifier = Modifier.size(24.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text("Funções Extras", color = AfText, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                    }
-                    Row(
-                        Modifier.fillMaxWidth().height(72.dp).afRect(AfBorder, radius = 14.dp).afClick(onOpenSettings).padding(horizontal = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        AfIconCircle(R.drawable.ic_star_filled, size = 44.dp)
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text("Novidades", color = AfText, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                            Text("Veja o que há de novo no Afleck", color = AfAccent, fontSize = 15.sp)
-                        }
-                        Icon(painterResource(R.drawable.ic_keyboard_arrow_right), null, tint = AfDim, modifier = Modifier.size(24.dp))
-                    }
-                    Row(
-                        Modifier.fillMaxWidth().height(52.dp).afRect(AfBorder, radius = 14.dp).padding(horizontal = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(painterResource(R.drawable.ic_add), null, tint = AfDim, modifier = Modifier.size(20.dp))
-                        Spacer(Modifier.width(10.dp))
-                        Text("Mais funções em breve", color = AfDim, fontSize = 17.sp)
-                    }
-                }
-            }
-            AfPanel(Modifier.weight(1.0f).fillMaxHeight()) {
-                AfCardBg(quickSlot)
-                Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(painterResource(R.drawable.af_sym_settings), null, tint = AfText, modifier = Modifier.size(22.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text("Configurações Rápidas", color = AfText, fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.weight(1f))
-                        Box(Modifier.afClick { onEdit("shortcuts") }) { AfIconCircle(R.drawable.ic_edit_outlined, size = 34.dp) }
-                    }
-                    val ctx = androidx.compose.ui.platform.LocalContext.current
-                    val picked = remember { mutableStateOf(afLoadShortcuts(ctx)) }
-                    val actions = mapOf(
-                        "graficos" to onOpenSettings, "hud" to onOpenSettings, "aparencia" to onOpenAppearance,
-                        "contas" to onOpenAccounts, "versoes" to onOpenVersions, "download" to onOpenDownload,
-                        "texturas" to onOpenVersions, "shaders" to onOpenVersions, "config" to onOpenSettings
-                    )
-                    val cols = if (picked.value.size > 4) 3 else 2
-                    picked.value.mapNotNull { id -> AF_SHORTCUTS.firstOrNull { it.id == id } }.chunked(cols).forEach { rowItems ->
-                        Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            rowItems.forEach { sc -> QuickTile(Modifier.weight(1f), sc.icon, sc.label, actions[sc.id] ?: onOpenSettings) }
-                            repeat(cols - rowItems.size) { Spacer(Modifier.weight(1f)) }
-                        }
-                    }
-                    if (editShortcuts) {
-                        AfShortcutsDialog(picked.value, onSave = { picked.value = it; afSaveShortcuts(ctx, it) }) { onEdit("") }
-                    }
-                }
             }
         }
     }

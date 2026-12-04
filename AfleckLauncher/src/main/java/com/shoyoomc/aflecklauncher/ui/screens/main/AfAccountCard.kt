@@ -1,6 +1,8 @@
 package com.shoyoomc.aflecklauncher.ui.screens.main
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -49,8 +51,7 @@ internal fun AfAccountCard(
     val shape = RoundedCornerShape(26.dp)
     Column(
         modifier = modifier
-            .then(if (selected) Modifier.afLiquidPrism(shape) else Modifier.afLiquidGlass(shape, 0.30f))
-            .clip(shape)
+            .afHudCard(selected, rail = false)
             .clickable(enabled = !selected, onClick = onSelect)
             .padding(horizontal = 12.dp, vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -101,10 +102,11 @@ private fun AfAccIcon(icon: Int, enabled: Boolean, onClick: () -> Unit) {
             .size(34.dp)
             .alpha(if (enabled) 1f else 0.35f)
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.14f))
+            .background(Brush.verticalGradient(listOf(AfAccent2, AfAccent)))
+            .border(1.dp, Color.White.copy(alpha = 0.5f), CircleShape)
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Icon(painterResource(icon), null, tint = AfText, modifier = Modifier.size(18.dp))
+        Icon(painterResource(icon), null, tint = Color(0xFF1A0E08), modifier = Modifier.size(18.dp))
     }
 }
