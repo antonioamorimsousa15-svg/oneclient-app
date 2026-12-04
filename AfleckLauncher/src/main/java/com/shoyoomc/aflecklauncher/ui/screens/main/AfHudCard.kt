@@ -1,5 +1,6 @@
 package com.shoyoomc.aflecklauncher.ui.screens.main
 
+import androidx.compose.ui.graphics.drawscope.drawOutline
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.ui.Modifier
